@@ -1,6 +1,7 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { langFromPath } from '#lib/i18n.ts';
 import { GATE_COOKIE, GATE_PATH, cookieMatches } from '#lib/gate.ts';
+import { isGone } from '#lib/gone.ts';
 
 export const handle: Handle = async ({ event, resolve }) => {
   const code = process.env.BETA_CODE;
@@ -15,6 +16,13 @@ export const handle: Handle = async ({ event, resolve }) => {
         headers: { 'content-type': 'text/plain; charset=utf-8', 'x-robots-tag': 'noindex, nofollow' },
       });
     }
+  }
+
+  if (isGone(event.url.pathname)) {
+    return new Response('Cette page a été supprimée. / This page has been removed.', {
+      status: 410,
+      headers: { 'content-type': 'text/plain; charset=utf-8' },
+    });
   }
 
   const response = await resolve(event, { transformPageChunk: ({ html }) => html.replace('%lang%', lang) });
