@@ -1,55 +1,71 @@
 /*
- * Palette tirée d'une carte électronique : vernis épargne vert, cuivre des pastilles, sérigraphie.
- * :root porte le thème clair complet ; le sombre ne redéfinit que les jetons.
+ * Identité Winnza. Encre profonde, indigo électrique, corail en accent ponctuel (les pastilles du logo).
+ * Ni vert ni jaune. :root porte le thème clair complet ; le sombre ne redéfinit que les jetons.
  */
 :root {
-  --ground: #f4f6f3;
+  --ink: #0b1026;
+  --ink-2: #141b3a;
+  --on-ink: #eef0fb;
+  --on-ink-muted: #a7aed0;
+  --ground: #f7f8fc;
   --surface: #ffffff;
-  --ink: #14201c;
-  --muted: #56645e;
-  --line: #d5ddd8;
-  --mask: #1d6b4f;
-  --mask-ink: #ffffff;
-  --copper: #b5692c;
-  --chip: #e8eeea;
-  --display: 'Archivo Variable', 'Arial Narrow', system-ui, sans-serif;
-  --body: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --text: #10152e;
+  --muted: #555d7d;
+  --line: #e3e6f1;
+  --brand: #4353ff;
+  --brand-strong: #2f3bdb;
+  --brand-soft: #eef0ff;
+  --coral: #ff5d4f;
+  --display: 'Sora Variable', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgb(16 21 46 / 0.06), 0 8px 24px rgb(16 21 46 / 0.06);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --ground: #0d1613;
-    --surface: #13201b;
-    --ink: #e4ebe7;
-    --muted: #97a69f;
-    --line: #26362f;
-    --mask: #3fae80;
-    --mask-ink: #08120e;
-    --copper: #dc9a5e;
-    --chip: #1b2a24;
+    --ground: #0b1026;
+    --surface: #121937;
+    --text: #e8eaf6;
+    --muted: #9ea5c6;
+    --line: #232b52;
+    --brand: #7b87ff;
+    --brand-strong: #a3abff;
+    --brand-soft: #1a2150;
+    --coral: #ff7a6e;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
     color-scheme: dark;
   }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--ground);
-  color: var(--ink);
-  font: 400 1.0625rem/1.6 var(--body);
-}
-h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; text-wrap: balance; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 400 1.0625rem/1.65 var(--body); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.015em; }
 p { margin: 0; }
 a { color: inherit; }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; border-radius: 2px; }
-img { max-width: 100%; display: block; }
-.wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
-.label {
-  font: 500 0.75rem/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+img { max-width: 100%; height: auto; display: block; }
+ul { margin: 0; padding: 0; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px;
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.wrap { width: min(1180px, 100% - 2.5rem); margin-inline: auto; }
+.eyebrow { font: 600 0.78rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand); }
+.section { padding-block: clamp(4rem, 8vw, 6.5rem); }
+.section-head { display: grid; gap: 0.9rem; max-width: 46rem; margin-bottom: 2.75rem; }
+.section-head h2 { font-size: clamp(1.9rem, 3.6vw, 2.75rem); font-weight: 700; }
+.section-head p { color: var(--muted); font-size: 1.125rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.85rem 1.35rem; border-radius: 999px;
+  font: 600 0.98rem/1 var(--body); text-decoration: none; border: 1px solid transparent; cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.btn-primary { background: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-strong); }
+.btn-ghost { border-color: currentColor; color: inherit; background: transparent; }
+.btn-ghost:hover { background: rgb(255 255 255 / 0.08); }
+.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tags li { font: 500 0.78rem/1 var(--mono); padding: 0.4rem 0.6rem; border-radius: 6px; background: var(--brand-soft); color: var(--text); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }

@@ -1,33 +1,30 @@
 /**
- * Tout le contenu du portfolio, déclaré une fois, dans les deux langues. Les pages ne contiennent aucun
- * texte : elles lisent ce fichier. Ajouter une réalisation, c'est ajouter une entrée à WORK.
+ * Tout le contenu du site, déclaré une fois, dans les deux langues. Les pages ne contiennent aucun texte :
+ * elles lisent ce fichier. Ajouter une réalisation, c'est ajouter une entrée à WORK.
+ * Règle : rien d'invérifiable. Chaque fait cité ici se constate en ligne ou dans un dépôt public.
  */
 import type { Text } from './i18n.ts';
 
-/** Les familles de réalisations. Le libellé affiché vient de KIND_LABEL. */
-export const KIND = { board: 'board', firmware: 'firmware', website: 'website', software: 'software' } as const;
-export type Kind = (typeof KIND)[keyof typeof KIND];
+/* ------------------------------------------------------------------ identité */
 
-export const KIND_LABEL = {
-  board: { fr: 'Carte électronique', en: 'Circuit board' },
-  firmware: { fr: 'Firmware', en: 'Firmware' },
-  website: { fr: 'Site web', en: 'Website' },
-  software: { fr: 'Logiciel', en: 'Software' },
-} as const satisfies Record<Kind, Text>;
+export const SITE = {
+  name: 'Winnza',
+  owner: 'Olivier Delafosse',
+  email: 'olivier@isno.fr',
+  github: 'https://github.com/Shad107',
+  url: 'https://www.winnza.eu',
+  area: { en: 'Paris area, France', fr: 'Région parisienne' },
+  tagline: {
+    en: 'Websites, circuit boards and firmware, engineered end to end.',
+    fr: 'Sites web, cartes électroniques et firmware, conçus de bout en bout.',
+  },
+  description: {
+    en: 'Independent engineering studio near Paris: fast websites and online shops, ESP32 and sub-GHz radio circuit boards, firmware and local Home Assistant integrations.',
+    fr: 'Studio d’ingénierie indépendant en région parisienne : sites et boutiques rapides, cartes électroniques ESP32 et radio sub-GHz, firmware et intégrations Home Assistant en local.',
+  },
+} as const;
 
-export interface Link { label: Text; href: string }
-
-export interface Work {
-  id: string;
-  kind: Kind;
-  title: string;
-  summary: Text;
-  stack: readonly string[];
-  image: { src: string; alt: Text };
-  links: readonly Link[];
-}
-
-/** L'acronyme : une lettre du nom par ligne, comme le brochage d'un connecteur. */
+/** L'acronyme du nom, lettre par lettre. */
 export const ACRONYM = [
   { letter: 'W', word: 'Web' },
   { letter: 'I', word: 'IoT' },
@@ -37,189 +34,543 @@ export const ACRONYM = [
   { letter: 'A', word: 'Automation' },
 ] as const;
 
-export const SITE = {
-  name: 'Winnza',
-  owner: 'Olivier Delafosse',
-  email: 'olivier@isno.fr',
-  github: 'https://github.com/Shad107',
-  tagline: {
-    fr: 'Sites web, cartes électroniques et domotique sans cloud.',
-    en: 'Websites, circuit boards and cloud-free home automation.',
-  },
-  intro: {
-    fr: "Je conçois des sites rapides et des objets connectés qui marchent sans abonnement : du schéma de la carte jusqu'à la page qui la vend. Chaque réalisation ci-dessous est en ligne ou dans un dépôt public, vous pouvez tout vérifier.",
-    en: 'I build fast websites and connected devices that work without a subscription: from the board schematic to the page that sells it. Every project below is live or in a public repository, so you can check everything.',
-  },
-  metaDescription: {
-    fr: 'Olivier Delafosse : création de sites web, conception de cartes électroniques ESP32 et radio, firmware et domotique locale Home Assistant.',
-    en: 'Olivier Delafosse: website development, ESP32 and radio circuit board design, firmware and local Home Assistant automation.',
-  },
+/* ------------------------------------------------------------------ adresses */
+
+export const PATH = {
+  home: '/',
+  services: '/services',
+  work: '/work',
+  approach: '/approach',
+  about: '/about',
+  contact: '/contact',
+  legal: '/legal',
 } as const;
+
+/* ------------------------------------------------------------------ services */
+
+export const SERVICE = { web: 'web-development', electronics: 'electronics-design', firmware: 'firmware-iot' } as const;
+export type ServiceId = (typeof SERVICE)[keyof typeof SERVICE];
+
+export const ICON = { web: 'web', board: 'board', chip: 'chip' } as const;
+export type IconId = (typeof ICON)[keyof typeof ICON];
+
+export interface Service {
+  id: ServiceId;
+  icon: IconId;
+  title: Text;
+  short: Text;
+  intro: Text;
+  deliverables: readonly Text[];
+  stack: readonly string[];
+  seoTitle: Text;
+}
 
 export const SERVICES = [
   {
-    id: 'web',
-    title: { fr: 'Sites web', en: 'Websites' },
-    body: {
-      fr: 'Sites vitrines et boutiques en ligne, rendus côté serveur pour être rapides et bien référencés. Sans service tiers ni bandeau de cookies quand c’est possible. Hébergement et suivi si vous le souhaitez.',
-      en: 'Business sites and online shops, server-rendered so they load fast and rank well. No third-party trackers and no cookie banner where possible. Hosting and upkeep if you want them.',
+    id: SERVICE.web,
+    icon: ICON.web,
+    title: { en: 'Websites and online shops', fr: 'Sites web et boutiques' },
+    short: {
+      en: 'Business sites and shops that load fast, rank well and stay out of the cookie-banner business.',
+      fr: 'Sites vitrines et boutiques rapides, bien référencés, sans bandeau de cookies.',
     },
+    intro: {
+      en: 'Your site is often the first thing a customer sees. I build it server-rendered so it is fast on any phone, readable by search engines, and free of third-party trackers whenever possible. Shops come wired to payment and accounting, so an order becomes an invoice without manual work.',
+      fr: 'Votre site est souvent la première chose qu’un client voit. Je le construis en rendu serveur : rapide sur n’importe quel téléphone, lisible par les moteurs de recherche, et sans traceur tiers quand c’est possible. Les boutiques sont reliées au paiement et à la comptabilité : une commande devient une facture sans saisie.',
+    },
+    deliverables: [
+      { en: 'Design, content structure and copy review', fr: 'Maquette, structure des contenus et relecture des textes' },
+      { en: 'Technical SEO: structured data, sitemaps, multilingual pages', fr: 'SEO technique : données structurées, plan du site, pages multilingues' },
+      { en: 'Online payment (Stripe) and accounting link (Dolibarr)', fr: 'Paiement en ligne (Stripe) et lien avec la comptabilité (Dolibarr)' },
+      { en: 'Cookie-free analytics, so no consent banner', fr: 'Mesure d’audience sans cookie, donc sans bandeau de consentement' },
+      { en: 'Hosting, updates and backups if you want them', fr: 'Hébergement, mises à jour et sauvegardes si vous le souhaitez' },
+    ],
+    stack: ['SvelteKit', 'Astro', 'WordPress', 'Stripe', 'Dolibarr', 'Matomo'],
+    seoTitle: { en: 'Website and online shop development', fr: 'Création de sites web et de boutiques en ligne' },
   },
   {
-    id: 'boards',
-    title: { fr: 'Cartes électroniques', en: 'Circuit boards' },
-    body: {
-      fr: 'Du cahier des charges à la carte assemblée : schéma et routage sous KiCad, radio sub-GHz, fabrication et assemblage chez JLCPCB, du prototype à la petite série.',
-      en: 'From requirements to an assembled board: KiCad schematic and layout, sub-GHz radio, fabrication and assembly at JLCPCB, from prototype to small batch.',
+    id: SERVICE.electronics,
+    icon: ICON.board,
+    title: { en: 'Electronics design', fr: 'Conception électronique' },
+    short: {
+      en: 'From requirements to assembled boards: schematic, layout, sub-GHz radio, manufacturing.',
+      fr: 'Du cahier des charges à la carte assemblée : schéma, routage, radio sub-GHz, fabrication.',
     },
+    intro: {
+      en: 'I design circuit boards around the ESP32 family and sub-GHz radios, from the first schematic to boards assembled by the factory. You get the KiCad sources, the bill of materials and the manufacturing files, so you are never tied to me to build more.',
+      fr: 'Je conçois des cartes autour de l’ESP32 et des radios sub-GHz, du premier schéma jusqu’aux cartes assemblées en usine. Vous recevez les sources KiCad, la nomenclature et les fichiers de fabrication : vous n’avez jamais besoin de moi pour en refaire.',
+    },
+    deliverables: [
+      { en: 'Schematic and PCB layout in KiCad', fr: 'Schéma et routage sous KiCad' },
+      { en: '433 and 868 MHz radio design, antenna path and matching', fr: 'Radio 433 et 868 MHz, chemin d’antenne et adaptation' },
+      { en: 'Bill of materials sourced for assembly (JLCPCB, LCSC)', fr: 'Nomenclature sourcée pour l’assemblage (JLCPCB, LCSC)' },
+      { en: 'Prototypes, bring-up and test firmware', fr: 'Prototypes, mise en route et firmware de test' },
+      { en: 'Small batch production and enclosure', fr: 'Petite série et boîtier' },
+    ],
+    stack: ['KiCad', 'ESP32-S3', 'CC1101', 'JLCPCB', 'tinySA'],
+    seoTitle: { en: 'ESP32 and sub-GHz radio circuit board design', fr: 'Conception de cartes électroniques ESP32 et radio sub-GHz' },
   },
   {
-    id: 'firmware',
-    title: { fr: 'Firmware et domotique', en: 'Firmware and home automation' },
-    body: {
-      fr: 'Firmware ESP32, intégration Home Assistant en local, et rétro-ingénierie des protocoles radio ou des bus d’appareils existants pour les rendre pilotables.',
-      en: 'ESP32 firmware, local Home Assistant integration, and reverse engineering of radio protocols or device buses so existing equipment can be controlled.',
+    id: SERVICE.firmware,
+    icon: ICON.chip,
+    title: { en: 'Firmware and IoT', fr: 'Firmware et objets connectés' },
+    short: {
+      en: 'ESP32 firmware, local Home Assistant integration and reverse engineering of existing devices.',
+      fr: 'Firmware ESP32, intégration Home Assistant en local et rétro-ingénierie d’appareils existants.',
     },
+    intro: {
+      en: 'Many devices only talk to their own remote or their own cloud. I recover how they communicate, by radio or on their internal bus, and write firmware that controls them locally from Home Assistant over MQTT. No subscription, and it keeps working if a vendor shuts its servers down.',
+      fr: 'Beaucoup d’appareils ne parlent qu’à leur télécommande ou à leur cloud. Je retrouve comment ils communiquent, par radio ou sur leur bus interne, et j’écris le firmware qui les pilote en local depuis Home Assistant, en MQTT. Sans abonnement, et ça continue de marcher si le fabricant ferme ses serveurs.',
+    },
+    deliverables: [
+      { en: 'ESP32 firmware (ESP-IDF, Arduino) with over-the-air updates', fr: 'Firmware ESP32 (ESP-IDF, Arduino) avec mise à jour à distance' },
+      { en: 'Radio protocol and device bus reverse engineering', fr: 'Rétro-ingénierie de protocoles radio et de bus d’appareils' },
+      { en: 'Home Assistant integration over MQTT, auto-discovery', fr: 'Intégration Home Assistant en MQTT, découverte automatique' },
+      { en: 'Embedded web interface for setup', fr: 'Interface web embarquée pour la configuration' },
+      { en: 'Documentation and open source release if you wish', fr: 'Documentation et publication en open source si vous le souhaitez' },
+    ],
+    stack: ['ESP-IDF', 'C++', 'MQTT', 'Home Assistant', 'Node-RED', 'rtl_433'],
+    seoTitle: { en: 'ESP32 firmware and Home Assistant integration', fr: 'Firmware ESP32 et intégration Home Assistant' },
   },
-] as const satisfies readonly { id: string; title: Text; body: Text }[];
+] as const satisfies readonly Service[];
+
+/* ------------------------------------------------------------------ réalisations */
+
+export const KIND = { board: 'board', firmware: 'firmware', website: 'website', software: 'software' } as const;
+export type Kind = (typeof KIND)[keyof typeof KIND];
+
+export const KIND_LABEL = {
+  board: { en: 'Circuit board', fr: 'Carte électronique' },
+  firmware: { en: 'Firmware', fr: 'Firmware' },
+  website: { en: 'Website', fr: 'Site web' },
+  software: { en: 'Software', fr: 'Logiciel' },
+} as const satisfies Record<Kind, Text>;
+
+/** Cadrage d'une image : centrée (photo) ou calée en haut (capture d'écran). */
+export const FIT = { cover: 'cover', top: 'top' } as const;
+export type Fit = (typeof FIT)[keyof typeof FIT];
+
+export interface Link { label: Text; href: string }
+
+export interface Work {
+  id: string;
+  kind: Kind;
+  title: string;
+  services: readonly ServiceId[];
+  featured: boolean;
+  summary: Text;
+  context: Text;
+  done: readonly Text[];
+  outcome: readonly Text[];
+  stack: readonly string[];
+  image: { src: string; alt: Text; fit: Fit };
+  links: readonly Link[];
+}
+
+const SEE_SITE = { en: 'Visit the site', fr: 'Voir le site' } as const satisfies Text;
+const SEE_REPO = { en: 'Source code', fr: 'Code source' } as const satisfies Text;
 
 export const WORK = [
   {
     id: 'isno-super',
     kind: KIND.board,
     title: 'ISNO Super',
+    services: [SERVICE.electronics, SERVICE.firmware],
+    featured: true,
     summary: {
-      fr: 'Carte radio open hardware : un ESP32-S3 et deux CC1101 sur 433 et 868 MHz. Conçue de bout en bout, fabriquée chez JLCPCB et vendue sur isno.fr. Licence CERN-OHL-S.',
-      en: 'Open hardware radio board: one ESP32-S3 and two CC1101 on 433 and 868 MHz. Designed end to end, built by JLCPCB and sold on isno.fr. CERN-OHL-S licence.',
+      en: 'An open hardware radio board with an ESP32-S3 and two CC1101 transceivers on 433 and 868 MHz, designed, manufactured and sold.',
+      fr: 'Une carte radio open hardware, ESP32-S3 et deux émetteurs-récepteurs CC1101 sur 433 et 868 MHz, conçue, fabriquée et vendue.',
     },
-    stack: ['KiCad', 'ESP32-S3', 'CC1101', 'RF'],
-    image: { src: '/work/super.webp', alt: { fr: 'La carte ISNO Super assemblée, antenne SMA en haut', en: 'The assembled ISNO Super board, SMA antenna on top' } },
+    context: {
+      en: 'Home automation users needed a ready-made board to run open radio firmware, instead of wiring development modules together. It had to cover both European bands and fit a small enclosure.',
+      fr: 'Les utilisateurs de domotique avaient besoin d’une carte prête à l’emploi pour faire tourner des firmwares radio ouverts, au lieu d’assembler des modules de développement. Elle devait couvrir les deux bandes européennes et tenir dans un petit boîtier.',
+    },
+    done: [
+      { en: 'Schematic and layout in KiCad, with a diplexed antenna path for both bands', fr: 'Schéma et routage sous KiCad, avec un chemin d’antenne diplexé pour les deux bandes' },
+      { en: 'Radio measurements on the bench to check output and harmonics', fr: 'Mesures radio au banc pour vérifier la puissance et les harmoniques' },
+      { en: 'Factory assembly at JLCPCB and a 3D printed enclosure', fr: 'Assemblage en usine chez JLCPCB et boîtier imprimé en 3D' },
+      { en: 'Online shop, payment and invoicing on isno.fr', fr: 'Boutique, paiement et facturation sur isno.fr' },
+    ],
+    outcome: [
+      { en: 'Board on sale on isno.fr', fr: 'Carte en vente sur isno.fr' },
+      { en: 'Hardware sources published under CERN-OHL-S', fr: 'Sources matérielles publiées sous licence CERN-OHL-S' },
+    ],
+    stack: ['KiCad', 'ESP32-S3', 'CC1101', 'JLCPCB'],
+    image: { src: '/work/super.webp', alt: { en: 'The assembled ISNO Super board with its SMA antenna connector', fr: 'La carte ISNO Super assemblée, avec son connecteur d’antenne SMA' }, fit: FIT.cover },
     links: [
-      { label: { fr: 'Sources matérielles', en: 'Hardware sources' }, href: 'https://github.com/Isno-Open/OpenSuperRF' },
-      { label: { fr: 'Sur isno.fr', en: 'On isno.fr' }, href: 'https://www.isno.fr/projets/openprofalux' },
+      { label: SEE_REPO, href: 'https://github.com/Isno-Open/OpenSuperRF' },
+      { label: { en: 'Product page', fr: 'Page produit' }, href: 'https://www.isno.fr/projets/openprofalux' },
     ],
   },
   {
     id: 'openprofalux',
     kind: KIND.firmware,
     title: 'OpenProfalux',
+    services: [SERVICE.firmware],
+    featured: true,
     summary: {
-      fr: 'Firmware libre qui pilote les volets Profalux, Somfy RTS et les portails CAME depuis Home Assistant, en local. Le protocole radio des télécommandes a été retrouvé par rétro-ingénierie.',
-      en: 'Open firmware that drives Profalux and Somfy RTS shutters and CAME gates from Home Assistant, locally. The remote controls’ radio protocol was recovered by reverse engineering.',
+      en: 'Open firmware that controls Profalux and Somfy RTS shutters and CAME gates from Home Assistant, locally, after reverse engineering the remotes’ radio protocol.',
+      fr: 'Firmware libre qui pilote les volets Profalux, Somfy RTS et les portails CAME depuis Home Assistant, en local, après rétro-ingénierie du protocole radio des télécommandes.',
     },
-    stack: ['ESP32', 'C++', 'MQTT', 'Home Assistant'],
-    image: { src: '/work/openprofalux.webp', alt: { fr: 'L’interface web embarquée d’OpenProfalux', en: 'OpenProfalux’s built-in web interface' } },
-    links: [{ label: { fr: 'Dépôt GitHub', en: 'GitHub repository' }, href: 'https://github.com/Isno-Open/OpenProfalux' }],
+    context: {
+      en: 'Profalux shutters could only be automated through the vendor’s own hub. Owners wanted them in Home Assistant, without a cloud account.',
+      fr: 'Les volets Profalux ne s’automatisaient qu’avec la box du fabricant. Leurs propriétaires voulaient les piloter dans Home Assistant, sans compte en ligne.',
+    },
+    done: [
+      { en: 'Captured and decoded the remotes’ rolling-code radio frames', fr: 'Capture et décodage des trames radio à code tournant des télécommandes' },
+      { en: 'ESP32 firmware with pairing, calibration and position tracking', fr: 'Firmware ESP32 avec appairage, calibration et suivi de position' },
+      { en: 'MQTT auto-discovery for Home Assistant and an embedded web interface', fr: 'Découverte MQTT pour Home Assistant et interface web embarquée' },
+      { en: 'Somfy RTS and CAME support added on the same radio core', fr: 'Somfy RTS et CAME ajoutés sur le même cœur radio' },
+    ],
+    outcome: [
+      { en: 'Used by a community of owners who contribute device reports', fr: 'Utilisé par une communauté de propriétaires qui remontent leurs appareils' },
+      { en: 'Open source, MIT licence', fr: 'Open source, licence MIT' },
+    ],
+    stack: ['ESP32', 'CC1101', 'C++', 'MQTT', 'Home Assistant'],
+    image: { src: '/work/openprofalux.webp', alt: { en: 'OpenProfalux embedded web interface, device pairing screen', fr: 'Interface web embarquée d’OpenProfalux, écran d’appairage' }, fit: FIT.top },
+    links: [{ label: SEE_REPO, href: 'https://github.com/Isno-Open/OpenProfalux' }],
   },
   {
-    id: 'openxtraflame',
-    kind: KIND.firmware,
-    title: 'OpenXtraflame',
-    summary: {
-      fr: 'Firmware ESP32 pour poêles à granulés Extraflame et Micronova : un pont MQTT local vers Home Assistant, à partir des registres du poêle décodés un par un.',
-      en: 'ESP32 firmware for Extraflame and Micronova pellet stoves: a local MQTT bridge to Home Assistant, built on the stove registers decoded one by one.',
-    },
-    stack: ['ESP32', 'Micronova', 'MQTT', 'Home Assistant'],
-    image: { src: '/work/xtraflame.webp', alt: { fr: 'La carte du module Wi-Fi d’un poêle Extraflame', en: 'The Wi-Fi module board of an Extraflame stove' } },
-    links: [{ label: { fr: 'Dépôt GitHub', en: 'GitHub repository' }, href: 'https://github.com/Isno-Open/OpenXtraflame' }],
-  },
-  {
-    id: 'isno',
+    id: 'isno-fr',
     kind: KIND.website,
     title: 'isno.fr',
+    services: [SERVICE.web],
+    featured: true,
     summary: {
-      fr: 'Site et boutique en rendu serveur, paiement Stripe, comptabilité Dolibarr reliée par un connecteur maison, mesure d’audience sans cookie.',
-      en: 'Server-rendered site and shop, Stripe payments, Dolibarr accounting wired through a custom connector, cookie-free analytics.',
+      en: 'A server-rendered site and shop where every payment flows into accounting automatically, with cookie-free analytics.',
+      fr: 'Un site et une boutique en rendu serveur où chaque paiement arrive seul en comptabilité, avec une mesure d’audience sans cookie.',
     },
-    stack: ['Astro', 'Stripe', 'Dolibarr', 'Matomo'],
-    image: { src: '/work/isno.webp', alt: { fr: 'La page d’accueil d’isno.fr', en: 'The isno.fr home page' } },
-    links: [{ label: { fr: 'Voir le site', en: 'Visit the site' }, href: 'https://www.isno.fr/' }],
+    context: {
+      en: 'Selling hardware as a sole trader means invoices, VAT rules, shipping and stock. All of it had to run without a back office to babysit.',
+      fr: 'Vendre du matériel en entreprise individuelle, c’est des factures, des règles de TVA, de l’expédition et du stock. Il fallait que tout tourne sans arrière-boutique à surveiller.',
+    },
+    done: [
+      { en: 'Astro site with server rendering and multilingual articles', fr: 'Site Astro en rendu serveur, articles multilingues' },
+      { en: 'Custom connector between Stripe, Dolibarr and the bank', fr: 'Connecteur sur mesure entre Stripe, Dolibarr et la banque' },
+      { en: 'Passwordless customer area with magic links', fr: 'Espace client sans mot de passe, par lien de connexion' },
+      { en: 'Server-side Matomo analytics, no consent banner needed', fr: 'Matomo côté serveur, sans bandeau de consentement' },
+    ],
+    outcome: [
+      { en: 'Orders become invoices with no manual entry', fr: 'Les commandes deviennent des factures sans saisie' },
+      { en: 'Test bench mirrors production for safe changes', fr: 'Un banc d’essai copie la production pour changer sans risque' },
+    ],
+    stack: ['Astro', 'Stripe', 'Dolibarr', 'Matomo', 'Docker'],
+    image: { src: '/work/isno.webp', alt: { en: 'isno.fr home page', fr: 'Page d’accueil d’isno.fr' }, fit: FIT.top },
+    links: [{ label: SEE_SITE, href: 'https://www.isno.fr/' }],
   },
   {
     id: 'coreprose',
     kind: KIND.software,
     title: 'CoreProse',
+    services: [SERVICE.web],
+    featured: false,
     summary: {
-      fr: 'Service qui repère les sujets qui montent et rédige des articles dont chaque affirmation cite sa source, vérifiable en un clic.',
       en: 'A service that spots rising topics and writes articles in which every claim cites its source, checkable in one click.',
+      fr: 'Un service qui repère les sujets qui montent et rédige des articles dont chaque affirmation cite sa source, vérifiable en un clic.',
     },
-    stack: ['Nuxt', 'LLM', 'Qdrant'],
-    image: { src: '/work/coreprose.webp', alt: { fr: 'La page d’accueil de CoreProse', en: 'The CoreProse home page' } },
-    links: [{ label: { fr: 'Voir le site', en: 'Visit the site' }, href: 'https://coreprose.com/' }],
+    context: {
+      en: 'AI writing tools produce fluent text with no way to check it. The idea was the opposite: no sentence without a source the reader can open.',
+      fr: 'Les outils de rédaction par IA produisent un texte fluide qu’on ne peut pas vérifier. L’idée était l’inverse : aucune phrase sans une source que le lecteur peut ouvrir.',
+    },
+    done: [
+      { en: 'Trend detection pipeline and source retrieval', fr: 'Détection des tendances et recherche des sources' },
+      { en: 'Writing engine that links each claim to its source', fr: 'Moteur de rédaction qui relie chaque affirmation à sa source' },
+      { en: 'Web application with plans and payment', fr: 'Application web avec offres et paiement' },
+    ],
+    outcome: [{ en: 'Live service with a public free trial', fr: 'Service en ligne avec un essai gratuit public' }],
+    stack: ['Nuxt', 'LLM', 'Qdrant', 'Stripe'],
+    image: { src: '/work/coreprose.webp', alt: { en: 'CoreProse home page', fr: 'Page d’accueil de CoreProse' }, fit: FIT.top },
+    links: [{ label: SEE_SITE, href: 'https://coreprose.com/' }],
   },
   {
-    id: 'gabie',
+    id: 'ambulances-gabie',
     kind: KIND.website,
     title: 'Ambulances Gabie',
+    services: [SERVICE.web],
+    featured: false,
     summary: {
-      fr: 'Site vitrine d’une entreprise d’ambulances du Val-de-Marne : thème WordPress à blocs écrit sur mesure, aucun service tiers ni cookie, référencement local.',
-      en: 'Business site for an ambulance company near Paris: custom block-based WordPress theme, no third-party services or cookies, local SEO.',
+      en: 'The redesign of an ambulance company’s website: a custom block theme, no third-party services, local SEO.',
+      fr: 'La refonte du site d’une entreprise d’ambulances : thème à blocs sur mesure, aucun service tiers, référencement local.',
     },
-    stack: ['WordPress', 'Gutenberg', 'SEO local'],
-    image: { src: '/work/gabie.webp', alt: { fr: 'La page d’accueil d’Ambulances Gabie', en: 'The Ambulances Gabie home page' } },
-    links: [{ label: { fr: 'Voir le site', en: 'Visit the site' }, href: 'https://www.ambulances-gabie.fr/' }],
+    context: {
+      en: 'The old site relied on a heavy page builder and several plugins that slowed it down and loaded third-party content.',
+      fr: 'L’ancien site reposait sur un constructeur de pages lourd et plusieurs extensions qui le ralentissaient et chargeaient du contenu tiers.',
+    },
+    done: [
+      { en: 'Custom WordPress block theme, page builder removed', fr: 'Thème WordPress à blocs sur mesure, constructeur de pages retiré' },
+      { en: 'Dedicated pages per service and per area served', fr: 'Pages dédiées par service et par zone desservie' },
+      { en: 'LocalBusiness structured data and a static access map', fr: 'Données structurées LocalBusiness et plan d’accès statique' },
+    ],
+    outcome: [{ en: 'No third-party host and no cookie, so no consent banner', fr: 'Aucun hôte tiers ni cookie, donc pas de bandeau de consentement' }],
+    stack: ['WordPress', 'Gutenberg', 'Yoast'],
+    image: { src: '/work/gabie.webp', alt: { en: 'Ambulances Gabie home page', fr: 'Page d’accueil d’Ambulances Gabie' }, fit: FIT.top },
+    links: [{ label: SEE_SITE, href: 'https://www.ambulances-gabie.fr/' }],
   },
   {
     id: 'ccservice',
     kind: KIND.website,
     title: 'CCService',
+    services: [SERVICE.web],
+    featured: false,
     summary: {
-      fr: 'Boutique de pièces détachées Dometic et Truma pour camping-cars : recherche par marque et par appareil, refonte complète.',
-      en: 'Online shop for Dometic and Truma motorhome spare parts: search by brand and appliance, full redesign.',
+      en: 'An online shop for Dometic and Truma motorhome spare parts, with search by brand and appliance.',
+      fr: 'Une boutique de pièces détachées Dometic et Truma pour camping-cars, avec recherche par marque et par appareil.',
     },
+    context: {
+      en: 'Customers rarely know a part number. They know the appliance in their motorhome, so the shop had to start from there.',
+      fr: 'Les clients connaissent rarement une référence de pièce. Ils connaissent l’appareil de leur camping-car : la boutique devait partir de là.',
+    },
+    done: [
+      { en: 'Full redesign of the shop and its catalogue navigation', fr: 'Refonte complète de la boutique et de la navigation du catalogue' },
+      { en: 'Search by brand, then by appliance', fr: 'Recherche par marque, puis par appareil' },
+      { en: 'Hardening and monitoring of the hosting', fr: 'Sécurisation et surveillance de l’hébergement' },
+    ],
+    outcome: [{ en: 'Shop online with a catalogue browsable by appliance', fr: 'Boutique en ligne, catalogue consultable par appareil' }],
     stack: ['WordPress', 'WooCommerce'],
-    image: { src: '/work/ccservice.webp', alt: { fr: 'La page d’accueil de CCService', en: 'The CCService home page' } },
-    links: [{ label: { fr: 'Voir le site', en: 'Visit the site' }, href: 'https://www.ccservice.fr/' }],
+    image: { src: '/work/ccservice.webp', alt: { en: 'CCService home page', fr: 'Page d’accueil de CCService' }, fit: FIT.top },
+    links: [{ label: SEE_SITE, href: 'https://www.ccservice.fr/' }],
   },
   {
-    id: 'victron',
-    kind: KIND.software,
-    title: 'Batterie Victron',
+    id: 'openxtraflame',
+    kind: KIND.firmware,
+    title: 'OpenXtraflame',
+    services: [SERVICE.firmware],
+    featured: false,
     summary: {
-      fr: 'Pilotage d’une batterie domestique Victron par Node-RED : charge selon les tarifs du jour, revente du surplus, décisions affichées dans Home Assistant.',
-      en: 'Control of a Victron home battery with Node-RED: charging by the day’s prices, selling the surplus, decisions shown in Home Assistant.',
+      en: 'ESP32 firmware for Extraflame and Micronova pellet stoves: a local MQTT bridge to Home Assistant, built on registers decoded one by one.',
+      fr: 'Firmware ESP32 pour poêles à granulés Extraflame et Micronova : un pont MQTT local vers Home Assistant, à partir de registres décodés un par un.',
     },
+    context: {
+      en: 'These stoves are controlled through a vendor cloud app. The goal was local control, without the cloud.',
+      fr: 'Ces poêles se pilotent par l’application en ligne du fabricant. Le but était un pilotage local, sans le cloud.',
+    },
+    done: [
+      { en: 'Bus captures and register map across stove families', fr: 'Captures du bus et carte des registres sur plusieurs familles de poêles' },
+      { en: 'Firmware for the stove’s own Wi-Fi module', fr: 'Firmware pour le module Wi-Fi d’origine du poêle' },
+      { en: 'Home Assistant entities over MQTT', fr: 'Entités Home Assistant en MQTT' },
+    ],
+    outcome: [{ en: 'Open source, documented register map', fr: 'Open source, carte des registres documentée' }],
+    stack: ['ESP32', 'Micronova', 'MQTT', 'Home Assistant'],
+    image: { src: '/work/xtraflame.webp', alt: { en: 'The Wi-Fi module board of an Extraflame stove', fr: 'La carte du module Wi-Fi d’un poêle Extraflame' }, fit: FIT.cover },
+    links: [{ label: SEE_REPO, href: 'https://github.com/Isno-Open/OpenXtraflame' }],
+  },
+  {
+    id: 'victron-battery',
+    kind: KIND.software,
+    title: 'Victron battery control',
+    services: [SERVICE.firmware],
+    featured: false,
+    summary: {
+      en: 'Control of a Victron home battery with Node-RED: charging by the day’s prices, selling the surplus, decisions shown in Home Assistant.',
+      fr: 'Pilotage d’une batterie domestique Victron par Node-RED : charge selon les tarifs du jour, revente du surplus, décisions affichées dans Home Assistant.',
+    },
+    context: {
+      en: 'A home battery only pays off if it charges and discharges at the right hours, which change every day with electricity prices.',
+      fr: 'Une batterie domestique n’est rentable que si elle charge et décharge aux bonnes heures, qui changent chaque jour avec les prix de l’électricité.',
+    },
+    done: [
+      { en: 'Node-RED flows running on the Victron GX', fr: 'Flux Node-RED sur le GX Victron' },
+      { en: 'Dynamic ESS driven by daily tariffs', fr: 'Dynamic ESS piloté par les tarifs du jour' },
+      { en: 'Decisions and overrides exposed in Home Assistant', fr: 'Décisions et reprises en main exposées dans Home Assistant' },
+    ],
+    outcome: [{ en: 'Published as an open repository with a full write-up', fr: 'Publié en dépôt ouvert, avec un article complet' }],
     stack: ['Node-RED', 'Victron GX', 'Home Assistant'],
-    image: { src: '/work/victron.webp', alt: { fr: 'L’article qui décrit le pilotage de la batterie', en: 'The article describing the battery control' } },
+    image: { src: '/work/victron.webp', alt: { en: 'The write-up describing the battery control', fr: 'L’article qui décrit le pilotage de la batterie' }, fit: FIT.top },
     links: [
-      { label: { fr: 'L’article', en: 'The write-up' }, href: 'https://www.isno.fr/projets/batterie-victron-node-red-home-assistant-3erl' },
-      { label: { fr: 'Dépôt GitHub', en: 'GitHub repository' }, href: 'https://github.com/Isno-Open/victron-dess-3erl' },
+      { label: { en: 'Write-up', fr: 'L’article' }, href: 'https://www.isno.fr/projets/batterie-victron-node-red-home-assistant-3erl' },
+      { label: SEE_REPO, href: 'https://github.com/Isno-Open/victron-dess-3erl' },
     ],
   },
 ] as const satisfies readonly Work[];
 
-/** Les textes de l'interface (titres de section, boutons, pied de page). */
+/* ------------------------------------------------------------------ méthode et principes */
+
+export const PRINCIPLES = [
+  {
+    title: { en: 'End to end', fr: 'De bout en bout' },
+    body: {
+      en: 'Board, firmware, server and website from one person. No hand-off where things get lost.',
+      fr: 'Carte, firmware, serveur et site par une seule personne. Pas de passage de relais où les choses se perdent.',
+    },
+  },
+  {
+    title: { en: 'You own everything', fr: 'Tout vous appartient' },
+    body: {
+      en: 'Sources, design files and accounts are yours from day one. Open licences when you want them.',
+      fr: 'Sources, fichiers de conception et comptes sont à vous dès le premier jour. Licences libres si vous le souhaitez.',
+    },
+  },
+  {
+    title: { en: 'Local first', fr: 'Local d’abord' },
+    body: {
+      en: 'Devices keep working without a cloud or a subscription. Sites load without third-party trackers.',
+      fr: 'Les appareils marchent sans cloud ni abonnement. Les sites se chargent sans traceur tiers.',
+    },
+  },
+  {
+    title: { en: 'Measured, not claimed', fr: 'Mesuré, pas affirmé' },
+    body: {
+      en: 'Radio checked on the bench, pages checked in real browsers. Every project here can be verified online.',
+      fr: 'La radio vérifiée au banc, les pages dans de vrais navigateurs. Chaque réalisation ici se vérifie en ligne.',
+    },
+  },
+] as const satisfies readonly { title: Text; body: Text }[];
+
+export const STEPS = [
+  {
+    title: { en: 'Discovery', fr: 'Cadrage' },
+    body: {
+      en: 'A first call to understand the need, then a written scope and estimate. Free and without commitment.',
+      fr: 'Un premier échange pour comprendre le besoin, puis un périmètre et un devis écrits. Gratuit et sans engagement.',
+    },
+  },
+  {
+    title: { en: 'Design', fr: 'Conception' },
+    body: {
+      en: 'Mockups, schematics or architecture, validated with you before anything is built.',
+      fr: 'Maquettes, schémas ou architecture, validés avec vous avant de construire.',
+    },
+  },
+  {
+    title: { en: 'Build', fr: 'Réalisation' },
+    body: {
+      en: 'Short iterations you can see and test, on a preview site or on real hardware.',
+      fr: 'Des itérations courtes que vous voyez et testez, sur un site de préversion ou sur le vrai matériel.',
+    },
+  },
+  {
+    title: { en: 'Run', fr: 'Exploitation' },
+    body: {
+      en: 'Launch, hosting and maintenance if you want them, or a clean handover of every source.',
+      fr: 'Mise en ligne, hébergement et maintenance si vous le souhaitez, ou une remise propre de toutes les sources.',
+    },
+  },
+] as const satisfies readonly { title: Text; body: Text }[];
+
+/* ------------------------------------------------------------------ à propos */
+
+export const ABOUT = {
+  title: { en: 'About', fr: 'À propos' },
+  lead: {
+    en: 'Winnza is the studio of Olivier Delafosse, an independent engineer working near Paris.',
+    fr: 'Winnza est le studio d’Olivier Delafosse, ingénieur indépendant en région parisienne.',
+  },
+  body: [
+    {
+      en: 'I work across the whole chain that a connected product needs: the circuit board, the firmware that runs on it, the server it talks to, and the website that explains and sells it. Most teams split these between several providers. Doing them together means the board is designed with the firmware in mind, and the shop knows what the board can do.',
+      fr: 'Je travaille sur toute la chaîne dont un produit connecté a besoin : la carte, le firmware qui tourne dessus, le serveur auquel il parle, et le site qui l’explique et le vend. La plupart des équipes répartissent ces métiers entre plusieurs prestataires. Les faire ensemble, c’est une carte pensée pour son firmware, et une boutique qui sait ce que la carte sait faire.',
+    },
+    {
+      en: 'Much of my work is public. The ISNO Super board, its firmware and several integrations are open source, so you can read the code and the schematics before you ever contact me.',
+      fr: 'Une grande partie de mon travail est publique. La carte ISNO Super, son firmware et plusieurs intégrations sont open source : vous pouvez lire le code et les schémas avant même de me contacter.',
+    },
+  ],
+  name: {
+    en: 'The name is an acronym of what the studio does.',
+    fr: 'Le nom est l’acronyme de ce que fait le studio.',
+  },
+} as const;
+
+/* ------------------------------------------------------------------ contact */
+
+export const PROJECT_TYPE = { web: 'web', electronics: 'electronics', firmware: 'firmware', other: 'other' } as const;
+export type ProjectType = (typeof PROJECT_TYPE)[keyof typeof PROJECT_TYPE];
+
+export const PROJECT_TYPE_LABEL = {
+  web: { en: 'Website or shop', fr: 'Site web ou boutique' },
+  electronics: { en: 'Circuit board', fr: 'Carte électronique' },
+  firmware: { en: 'Firmware or home automation', fr: 'Firmware ou domotique' },
+  other: { en: 'Something else', fr: 'Autre chose' },
+} as const satisfies Record<ProjectType, Text>;
+
+export const CONTACT = {
+  title: { en: 'Start a project', fr: 'Démarrer un projet' },
+  lead: {
+    en: 'Tell me what you want to build, for whom and by when. I reply within two working days with questions or a first estimate.',
+    fr: 'Dites-moi ce que vous voulez construire, pour qui et pour quand. Je réponds sous deux jours ouvrés, avec des questions ou une première estimation.',
+  },
+  name: { en: 'Your name', fr: 'Votre nom' },
+  email: { en: 'Email', fr: 'E-mail' },
+  company: { en: 'Company (optional)', fr: 'Entreprise (facultatif)' },
+  type: { en: 'Project type', fr: 'Type de projet' },
+  message: { en: 'Your project', fr: 'Votre projet' },
+  send: { en: 'Send', fr: 'Envoyer' },
+  sent: { en: 'Thank you, your message has been sent. I will reply shortly.', fr: 'Merci, votre message est bien parti. Je vous réponds rapidement.' },
+  failed: {
+    en: 'The message could not be sent. Please email me directly.',
+    fr: 'Le message n’a pas pu partir. Écrivez-moi directement par e-mail.',
+  },
+  invalid: { en: 'Please fill in your name, a valid email and your project.', fr: 'Indiquez votre nom, une adresse e-mail valide et votre projet.' },
+  direct: { en: 'Or write directly to', fr: 'Ou écrivez directement à' },
+} as const;
+
+/* ------------------------------------------------------------------ interface */
+
 export const UI = {
-  servicesTitle: { fr: 'Ce que je fais', en: 'What I do' },
-  workTitle: { fr: 'Réalisations', en: 'Selected work' },
-  workIntro: {
-    fr: 'Des projets en production, à moi ou à des clients.',
-    en: 'Projects in production, my own or for clients.',
+  nav: {
+    services: { en: 'Services', fr: 'Services' },
+    work: { en: 'Work', fr: 'Réalisations' },
+    approach: { en: 'Approach', fr: 'Méthode' },
+    about: { en: 'About', fr: 'À propos' },
+    contact: { en: 'Contact', fr: 'Contact' },
   },
-  contactTitle: { fr: 'Un projet ?', en: 'Got a project?' },
-  contactBody: {
-    fr: 'Décrivez-le en quelques lignes : ce qu’il doit faire, pour qui, et pour quand. Je réponds avec une première estimation, gratuitement.',
-    en: 'Describe it in a few lines: what it should do, for whom, and by when. I reply with a first estimate, free of charge.',
+  cta: { en: 'Start a project', fr: 'Démarrer un projet' },
+  seeWork: { en: 'See the work', fr: 'Voir les réalisations' },
+  heroKicker: { en: 'Independent engineering studio', fr: 'Studio d’ingénierie indépendant' },
+  heroTitle: {
+    en: 'From the circuit board to the website that sells it.',
+    fr: 'De la carte électronique au site qui la vend.',
   },
-  contactButton: { fr: 'M’écrire', en: 'Email me' },
-  pinout: { fr: 'Brochage', en: 'Pinout' },
-  legal: { fr: 'Mentions légales', en: 'Legal notice' },
-  otherLang: { fr: 'English', en: 'Français' },
-  home: { fr: 'Accueil', en: 'Home' },
-} as const satisfies Record<string, Text>;
+  servicesTitle: { en: 'What I do', fr: 'Ce que je fais' },
+  servicesLead: {
+    en: 'Three crafts that usually live in three companies, here in one place.',
+    fr: 'Trois métiers qu’on trouve d’habitude dans trois entreprises, ici au même endroit.',
+  },
+  learnMore: { en: 'Learn more', fr: 'En savoir plus' },
+  featuredTitle: { en: 'Selected work', fr: 'Réalisations' },
+  featuredLead: {
+    en: 'Projects in production, for clients and my own. Each one can be checked online.',
+    fr: 'Des projets en production, pour des clients et pour moi. Chacun se vérifie en ligne.',
+  },
+  allWork: { en: 'All projects', fr: 'Toutes les réalisations' },
+  readCase: { en: 'Read the case study', fr: 'Lire l’étude de cas' },
+  principlesTitle: { en: 'How I work', fr: 'Comment je travaille' },
+  stepsTitle: { en: 'From first call to launch', fr: 'Du premier échange à la mise en ligne' },
+  stackTitle: { en: 'Tools I work with', fr: 'Les outils que j’utilise' },
+  ctaBandTitle: { en: 'Have a project in mind?', fr: 'Un projet en tête ?' },
+  ctaBandBody: {
+    en: 'A short description is enough to start. The first exchange and the estimate are free.',
+    fr: 'Une courte description suffit pour commencer. Le premier échange et le devis sont gratuits.',
+  },
+  context: { en: 'Context', fr: 'Contexte' },
+  done: { en: 'What I did', fr: 'Ce que j’ai fait' },
+  outcome: { en: 'Result', fr: 'Résultat' },
+  stack: { en: 'Stack', fr: 'Technologies' },
+  deliverables: { en: 'What you get', fr: 'Ce que vous obtenez' },
+  related: { en: 'Related work', fr: 'Réalisations liées' },
+  otherServices: { en: 'Other services', fr: 'Autres services' },
+  legal: { en: 'Legal notice', fr: 'Mentions légales' },
+  rights: { en: 'All rights reserved.', fr: 'Tous droits réservés.' },
+  menu: { en: 'Menu', fr: 'Menu' },
+  links: { en: 'Links', fr: 'Liens' },
+  breadcrumb: { en: 'Breadcrumb', fr: 'Fil d’Ariane' },
+  home: { en: 'Home', fr: 'Accueil' },
+  notFound: { en: 'This page does not exist.', fr: 'Cette page n’existe pas.' },
+  backHome: { en: 'Back to the home page', fr: 'Retour à l’accueil' },
+} as const;
 
 export const LEGAL = {
-  title: { fr: 'Mentions légales', en: 'Legal notice' },
-  publisher: {
-    fr: 'Éditeur : Olivier Delafosse, entrepreneur individuel, SIREN 538 125 550, RCS Meaux.',
-    en: 'Publisher: Olivier Delafosse, sole trader, SIREN 538 125 550, registered in Meaux (France).',
-  },
-  host: {
-    fr: 'Hébergement : OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.',
-    en: 'Hosting: OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.',
-  },
-  privacy: {
-    fr: 'Ce site ne dépose aucun cookie de suivi et ne charge aucun service tiers.',
-    en: 'This site sets no tracking cookies and loads no third-party services.',
-  },
-} as const satisfies Record<string, Text>;
+  title: { en: 'Legal notice', fr: 'Mentions légales' },
+  lines: [
+    {
+      en: 'Publisher: Olivier Delafosse, sole trader (entrepreneur individuel), SIREN 538 125 550, RCS Meaux, France.',
+      fr: 'Éditeur : Olivier Delafosse, entrepreneur individuel, SIREN 538 125 550, RCS Meaux.',
+    },
+    { en: 'Publication director: Olivier Delafosse.', fr: 'Directeur de la publication : Olivier Delafosse.' },
+    { en: 'Hosting: OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.', fr: 'Hébergement : OVH SAS, 2 rue Kellermann, 59100 Roubaix.' },
+    {
+      en: 'Privacy: this site sets no tracking cookie and loads no third-party service. Messages sent through the contact form are only used to reply to you.',
+      fr: 'Données personnelles : ce site ne dépose aucun cookie de suivi et ne charge aucun service tiers. Les messages du formulaire de contact servent uniquement à vous répondre.',
+    },
+  ],
+} as const;

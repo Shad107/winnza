@@ -1,9 +1,14 @@
 <script lang="ts">
-  import '@fontsource-variable/archivo/wdth.css';
-  import '@fontsource-variable/instrument-sans';
-  import '@fontsource-variable/jetbrains-mono';
+  import '@fontsource-variable/sora';
+  import '@fontsource-variable/manrope';
+  import '@fontsource/ibm-plex-mono/500.css';
+  import '@fontsource/ibm-plex-mono/600.css';
   import '../app.css';
-  let { children } = $props();
+  import Header from '#lib/components/Header.svelte';
+  import Footer from '#lib/components/Footer.svelte';
+  let { data, children } = $props();
 </script>
 
-{@render children()}
+<Header lang={data.lang} />
+<main>{@render children()}</main>
+<Footer lang={data.lang} />

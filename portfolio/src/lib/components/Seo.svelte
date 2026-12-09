@@ -1,0 +1,38 @@
+<script lang="ts">
+  /**
+   * Toutes les balises de référencement d'une page : titre, description, adresse canonique, versions
+   * linguistiques (hreflang), Open Graph, Twitter, et données structurées JSON-LD.
+   */
+  import { page } from '$app/state';
+  import { DEFAULT_LANG, href, type Lang, LANGS, LOCALE, otherLang, stripLang } from '../i18n.ts';
+  import { SITE } from '../content.ts';
+  let { lang, title, description, image = '/og.png', jsonld = [] }: {
+    lang: Lang; title: string; description: string; image?: string; jsonld?: readonly object[];
+  } = $props();
+  const path = $derived(stripLang(page.url.pathname));
+  const canonical = $derived(`${SITE.url}${href(lang, path)}`);
+  const fullTitle = $derived(title === SITE.name ? `${SITE.name} · ${SITE.tagline[lang]}` : `${title} · ${SITE.name}`);
+  // le JSON-LD part dans un <script> : « < » échappé pour qu'aucun texte ne ferme la balise
+  const ld = $derived(jsonld.map((o) => JSON.stringify(o).replaceAll('<', '\\u003c')));
+</script>
+
+<svelte:head>
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {#each LANGS as l (l)}<link rel="alternate" hreflang={l} href="{SITE.url}{href(l, path)}" />{/each}
+  <link rel="alternate" hreflang="x-default" href="{SITE.url}{href(DEFAULT_LANG, path)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content="{SITE.url}{image}" />
+  <meta property="og:locale" content={LOCALE[lang]} />
+  <meta property="og:locale:alternate" content={LOCALE[otherLang(lang)]} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b1026" />
+  {#each ld as json, i (i)}
+    {@html `<script type="application/ld+json">${json}</script>`}
+  {/each}
+</svelte:head>

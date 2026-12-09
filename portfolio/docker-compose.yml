@@ -1,6 +1,7 @@
 # Préversion du portfolio sur le serveur, à côté du site en service.
 #   docker compose up -d --build
-# .env (jamais commité) : BETA_CODE, le code d'accès (coffre « beta.winnza.eu (code d'accès) »).
+# .env (jamais commité) : BETA_CODE (coffre « beta.winnza.eu (code d accès) »), et pour le formulaire de contact
+# SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, CONTACT_TO (coffre « Infomaniak - olivier@isno.fr (mail) »).
 services:
   beta:
     build: .
@@ -9,7 +10,7 @@ services:
     restart: unless-stopped
     env_file: [.env]
     environment:
-      - ORIGIN=https://beta.winnza.eu
+      - ORIGIN=https://beta-winnza.isno.fr
     networks: [proxy]
 
 networks:

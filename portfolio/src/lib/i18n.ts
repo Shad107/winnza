@@ -1,20 +1,37 @@
-/** Les langues du site. Le français est la langue par défaut, servie à la racine ; l'anglais vit sous /en. */
-export const LANG = { fr: 'fr', en: 'en' } as const;
+/**
+ * Les langues du site. L'anglais est la langue par défaut, servie à la racine ; le français vit sous /fr.
+ * Les adresses sont les mêmes dans les deux langues, seul le préfixe change.
+ */
+export const LANG = { en: 'en', fr: 'fr' } as const;
 export type Lang = (typeof LANG)[keyof typeof LANG];
+export const LANGS = [LANG.en, LANG.fr] as const satisfies readonly Lang[];
+export const DEFAULT_LANG = LANG.en;
 
 /** Un texte affiché, écrit dans chaque langue. Le compilateur refuse une traduction manquante. */
 export type Text = Record<Lang, string>;
 
-/** Préfixe d'URL de chaque langue : la page d'accueil anglaise est /en, la française est /. */
-export const LANG_PREFIX = { fr: '', en: '/en' } as const satisfies Record<Lang, string>;
+export const LANG_PREFIX = { en: '', fr: '/fr' } as const satisfies Record<Lang, string>;
+
+/** Code de langue complet, pour les balises Open Graph. */
+export const LOCALE = { en: 'en_GB', fr: 'fr_FR' } as const satisfies Record<Lang, string>;
 
 /** La langue d'une adresse, déduite de son chemin. */
 export const langFromPath = (pathname: string): Lang =>
-  pathname === LANG_PREFIX.en || pathname.startsWith(`${LANG_PREFIX.en}/`) ? LANG.en : LANG.fr;
+  pathname === LANG_PREFIX.fr || pathname.startsWith(`${LANG_PREFIX.fr}/`) ? LANG.fr : LANG.en;
 
-/** Adresse de la page d'accueil et des mentions légales dans chaque langue. */
-export const HOME_PATH = { fr: '/', en: '/en' } as const satisfies Record<Lang, string>;
-export const LEGAL_PATH = { fr: '/mentions-legales', en: '/en/legal-notice' } as const satisfies Record<Lang, string>;
+/** Le chemin sans son préfixe de langue : « /fr/work » donne « /work ». */
+export const stripLang = (pathname: string): string => {
+  const rest = langFromPath(pathname) === LANG.fr ? pathname.slice(LANG_PREFIX.fr.length) : pathname;
+  return rest === '' ? '/' : rest;
+};
 
-/** L'autre langue, pour le lien de bascule. */
-export const otherLang = (lang: Lang): Lang => (lang === LANG.fr ? LANG.en : LANG.fr);
+/** Une adresse du site dans une langue : href(LANG.fr, '/work') donne « /fr/work ». */
+export const href = (lang: Lang, path: string): string => {
+  const prefix = LANG_PREFIX[lang];
+  if (path === '/') return prefix === '' ? '/' : prefix;
+  return `${prefix}${path}`;
+};
+
+export const otherLang = (lang: Lang): Lang => (lang === LANG.en ? LANG.fr : LANG.en);
+
+export const LANG_NAME = { en: 'English', fr: 'Français' } as const satisfies Record<Lang, string>;

@@ -9,9 +9,10 @@
     "test": "node --test --experimental-strip-types tests/*.test.ts"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "5.3.1",
-    "@fontsource-variable/instrument-sans": "5.3.1",
-    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/sora": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "nodemailer": "^10.6.6",
     "svelte": "5.60.2"
   },
   "devDependencies": {
@@ -19,6 +20,7 @@
     "@sveltejs/kit": "3.5.2",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@types/node": "^26.6.11",
+    "@types/nodemailer": "^8.0.2",
     "@typescript/native": "npm:typescript@7.0.2",
     "svelte-check": "4.7.9",
     "typescript": "6.0.3",
