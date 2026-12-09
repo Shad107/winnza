@@ -24,6 +24,9 @@ export const SITE = {
   },
 } as const;
 
+/** L'image de partage des pages sans image propre, dans chaque langue. */
+export const OG_IMAGE = { fr: '/og.png', en: '/og-en.png' } as const satisfies Text;
+
 /** L'acronyme du nom, lettre par lettre. */
 export const ACRONYM = [
   { letter: 'W', word: 'Web' },

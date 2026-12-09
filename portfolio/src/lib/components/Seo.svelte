@@ -5,11 +5,13 @@
    */
   import { page } from '$app/state';
   import { DEFAULT_LANG, href, type Lang, LANGS, LOCALE, otherLang, stripLang } from '../i18n.ts';
-  import { SITE } from '../content.ts';
-  let { lang, title, description, image = '/og.png', jsonld = [] }: {
+  import { OG_IMAGE, SITE } from '../content.ts';
+  let { lang, title, description, image, jsonld = [] }: {
     lang: Lang; title: string; description: string; image?: string; jsonld?: readonly object[];
   } = $props();
   const path = $derived(stripLang(page.url.pathname));
+  // image de partage par défaut dans la langue de la page
+  const img = $derived(image ?? OG_IMAGE[lang]);
   const canonical = $derived(`${SITE.url}${href(lang, path)}`);
   const fullTitle = $derived(title === SITE.name ? `${SITE.name} · ${SITE.tagline[lang]}` : `${title} · ${SITE.name}`);
   // le JSON-LD part dans un <script> : « < » échappé pour qu'aucun texte ne ferme la balise
@@ -27,7 +29,7 @@
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  <meta property="og:image" content="{SITE.url}{image}" />
+  <meta property="og:image" content="{SITE.url}{img}" />
   <meta property="og:locale" content={LOCALE[lang]} />
   <meta property="og:locale:alternate" content={LOCALE[otherLang(lang)]} />
   <meta name="twitter:card" content="summary_large_image" />
