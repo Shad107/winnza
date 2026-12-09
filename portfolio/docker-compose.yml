@@ -1,0 +1,18 @@
+# Préversion du portfolio sur le serveur, à côté du site en service.
+#   docker compose up -d --build
+# .env (jamais commité) : BETA_CODE, le code d'accès (coffre « beta.winnza.eu (code d'accès) »).
+services:
+  beta:
+    build: .
+    image: winnza-portfolio:latest
+    container_name: winnza-beta
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      - ORIGIN=https://beta.winnza.eu
+    networks: [proxy]
+
+networks:
+  proxy:
+    name: coolify
+    external: true
