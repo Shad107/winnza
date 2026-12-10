@@ -1,23 +1,28 @@
 <script lang="ts">
   /**
-   * Le logo : un W tracé comme une piste de circuit imprimé, cinq pastilles aux sommets (les nœuds),
-   * puis le nom. Les couleurs suivent le thème par currentColor et le jeton --coral.
+   * Le logo : un W en deux jambages, les deux familles du studio. Le blanc, plein, pour le logiciel ;
+   * le cyan, terminé par une pastille de circuit imprimé, pour le matériel. Puis le nom.
    */
-  let { mark = false, size = 32 }: { mark?: boolean; size?: number } = $props();
+  let { mark = false, size = 34 }: { mark?: boolean; size?: number } = $props();
+  const gid = $props.id();
 </script>
 
 <span class="logo">
   <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-    <rect x="1" y="1" width="38" height="38" rx="9" fill="var(--brand)" />
-    <polyline points="8,11 14,29 20,17 26,29 32,11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
-    {#each [[8, 11], [14, 29], [20, 17], [26, 29], [32, 11]] as [cx, cy], i (i)}
-      <circle {cx} {cy} r="3.1" fill="var(--coral)" stroke="#fff" stroke-width="1.6" />
-    {/each}
+    <defs>
+      <linearGradient id="{gid}-g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#5463ff" /><stop offset="1" stop-color="#2f3bdb" />
+      </linearGradient>
+    </defs>
+    <rect width="40" height="40" rx="11" fill="url(#{gid}-g)" />
+    <path d="M8.5 11 L14 29 L20 16" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M20 16 L26 29 L31.5 13" fill="none" stroke="#4fd8ff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="31.5" cy="11.5" r="3.4" fill="#2f3bdb" stroke="#4fd8ff" stroke-width="2.2" />
   </svg>
   {#if !mark}<span class="word">winnza</span>{/if}
 </span>
 
 <style>
-  .logo { display: inline-flex; align-items: center; gap: 0.6rem; }
-  .word { font: 700 1.35rem/1 var(--display); letter-spacing: -0.02em; }
+  .logo { display: inline-flex; align-items: center; gap: 0.65rem; }
+  .word { font: 700 1.4rem/1 var(--display); letter-spacing: -0.035em; }
 </style>

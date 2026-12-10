@@ -29,7 +29,7 @@
 <style>
   .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
   .steps li { display: grid; grid-template-columns: 5rem 1fr; gap: 1.5rem; padding-block: 2rem; border-bottom: 1px solid var(--line); }
-  .n { font: 600 2rem/1 var(--display); color: var(--coral); }
+  .n { font: 600 2rem/1 var(--display); color: var(--accent); }
   h2 { font-size: 1.4rem; margin-bottom: 0.5rem; }
   p { color: var(--muted); max-width: 62ch; font-size: 1.08rem; }
   .alt { background: var(--surface); border-block: 1px solid var(--line); }

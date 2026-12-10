@@ -1,6 +1,6 @@
 /*
- * Identité Winnza. Encre profonde, indigo électrique, corail en accent ponctuel (les pastilles du logo).
- * Ni vert ni jaune. :root porte le thème clair complet ; le sombre ne redéfinit que les jetons.
+ * Identité Winnza. Encre profonde, indigo électrique, cyan électrique en accent ponctuel (le jambage matériel du logo).
+ * Ni vert, ni jaune, ni orange. :root porte le thème clair complet ; le sombre ne redéfinit que les jetons.
  */
 :root {
   --ink: #0b1026;
@@ -15,7 +15,8 @@
   --brand: #4353ff;
   --brand-strong: #2f3bdb;
   --brand-soft: #eef0ff;
-  --coral: #ff5d4f;
+  --accent: #0a8fd6;
+  --danger: #e5484d;
   --display: 'Sora Variable', 'Segoe UI', system-ui, sans-serif;
   --body: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -33,7 +34,8 @@
     --brand: #7b87ff;
     --brand-strong: #a3abff;
     --brand-soft: #1a2150;
-    --coral: #ff7a6e;
+    --accent: #4fd2ff;
+    --danger: #ff6b70;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
     color-scheme: dark;
   }

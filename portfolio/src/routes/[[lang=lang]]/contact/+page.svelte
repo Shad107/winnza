@@ -56,7 +56,7 @@
   .trap { position: absolute; left: -10000px; }
   .notice { padding: 1rem 1.25rem; border-radius: 8px; }
   .ok { background: var(--brand-soft); }
-  .bad { background: color-mix(in srgb, var(--coral) 15%, transparent); }
+  .bad { background: color-mix(in srgb, var(--danger) 15%, transparent); }
   aside { padding: 2rem; border-radius: var(--radius); background: var(--ink); color: var(--on-ink); display: grid; gap: 0.75rem; }
   aside p { color: var(--on-ink-muted); }
   .mail { color: var(--on-ink); font: 700 1.2rem/1.3 var(--display); word-break: break-all; }

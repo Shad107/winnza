@@ -34,7 +34,7 @@
   aside .eyebrow { color: #a3abff; }
   ul { list-style: none; display: grid; gap: 0.6rem; }
   li { display: flex; align-items: baseline; gap: 1rem; }
-  b { font: 700 1.8rem/1 var(--display); color: var(--coral); width: 2rem; }
+  b { font: 700 1.8rem/1 var(--display); color: var(--accent); width: 2rem; }
   span { font: 500 1.05rem/1 var(--mono); }
   .where { color: var(--on-ink-muted); font-size: 0.95rem; }
   @media (max-width: 860px) { .body { grid-template-columns: 1fr; } }

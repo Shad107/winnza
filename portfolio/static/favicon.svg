@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="9" fill="#4353ff"/><polyline points="8,11 14,29 20,17 26,29 32,11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><g fill="#ff5d4f" stroke="#fff" stroke-width="1.6"><circle cx="8" cy="11" r="3.1"/><circle cx="14" cy="29" r="3.1"/><circle cx="20" cy="17" r="3.1"/><circle cx="26" cy="29" r="3.1"/><circle cx="32" cy="11" r="3.1"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5463ff"/><stop offset="1" stop-color="#2f3bdb"/></linearGradient></defs>
+<rect width="40" height="40" rx="11" fill="url(#g)"/>
+<path d="M8.5 11 L14 29 L20 16" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 16 L26 29 L31.5 13" fill="none" stroke="#4fd8ff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="31.5" cy="11.5" r="3.4" fill="#2f3bdb" stroke="#4fd8ff" stroke-width="2.2"/>
+</svg>
