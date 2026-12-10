@@ -26,13 +26,14 @@ test('chaque forfait a un prix positif et un texte dans les deux langues', async
 });
 
 test('un forfait payable en ligne a un lien Stripe par langue, distinct, et sa suite après paiement', async () => {
-  const { OFFERS, BILLING } = await import('../src/lib/content.ts');
+  const { OFFERS, BILLING, CHECKOUT_ORIGIN } = await import('../src/lib/content.ts');
   const payable = OFFERS.filter((o) => 'checkout' in o);
   assert.ok(payable.length > 0, 'plus aucun forfait payable en ligne');
   for (const o of payable) {
     assert.ok('checkout' in o && 'next' in o, o.id);
     for (const l of Object.values(LANG)) {
-      assert.match(o.checkout[l], /^https:\/\/buy\.stripe\.com\//, `${o.id} ${l}`);
+      // la redirection de /order n'autorise que cette origine : un lien ailleurs échouerait en production
+      assert.equal(new URL(o.checkout[l]).origin, CHECKOUT_ORIGIN, `${o.id} ${l}`);
       assert.ok(o.next[l], `${o.id} ${l} : suite après paiement absente`);
     }
     assert.notEqual(o.checkout.fr, o.checkout.en, `${o.id} : le même lien pour les deux langues`);

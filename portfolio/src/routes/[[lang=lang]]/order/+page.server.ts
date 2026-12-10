@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { href } from '#lib/i18n.ts';
-import { OFFERS, PATH } from '#lib/content.ts';
+import { CHECKOUT_ORIGIN, OFFERS, PATH } from '#lib/content.ts';
 import { CONTACT_RESULT } from '#lib/contact-result.ts';
 import { allowed } from '#lib/server/contact.ts';
 import { checkoutUrl, isOrderValid, orderRef, readOrder, sendOrder } from '#lib/server/order.ts';
@@ -30,6 +30,6 @@ export const actions: Actions = {
     let sent = false;
     try { sent = await sendOrder(offer, locals.lang, ref, o); } catch (e) { console.error('commande : envoi impossible', e); }
     if (!sent || pay === null) return fail(503, { result: CONTACT_RESULT.failed, values: o.values });
-    redirect(303, pay);
+    redirect(303, pay, { external: [CHECKOUT_ORIGIN] });
   },
 };

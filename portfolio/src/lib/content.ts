@@ -555,6 +555,9 @@ export interface Question {
   options?: readonly { value: string; label: Text }[];
 }
 
+/** L'origine des liens de paiement Stripe : la seule adresse extérieure vers laquelle le site redirige. */
+export const CHECKOUT_ORIGIN = 'https://buy.stripe.com';
+
 /** Comment se règle un forfait. */
 export const BILLING = { once: 'once', monthly: 'monthly', deposit: 'deposit' } as const;
 export type Billing = (typeof BILLING)[keyof typeof BILLING];

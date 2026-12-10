@@ -63,7 +63,7 @@ test('l’action envoie les réponses AVANT de rediriger vers le paiement, et re
   const src = readFileSync(new URL('../src/routes/[[lang=lang]]/order/+page.server.ts', import.meta.url), 'utf8');
   const send = src.indexOf('await sendOrder(');
   const guard = src.indexOf('if (!sent || pay === null) return fail(');
-  const go = src.indexOf('redirect(303, pay)');
+  const go = src.indexOf('redirect(303, pay, { external: [CHECKOUT_ORIGIN] })');
   assert.ok(send > 0 && guard > send && go > guard, 'l’ordre envoi, garde, redirection n’est plus respecté');
   assert.match(src, /if \(!isOrderValid\(offer, o\)\) return fail\(/);
 });
