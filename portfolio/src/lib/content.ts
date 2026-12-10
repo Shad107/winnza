@@ -524,7 +524,7 @@ export const PROJECT_TYPE_LABEL = {
  * Prix fixés le 2026-12-10 (décision déléguée par Olivier), au regard du marché relevé le même jour :
  * site vitrine freelance de 800 à 3 000 €, médiane 3 500 € toutes offres ; audit SEO de 500 € (petit
  * site) à 3 500 € ; maintenance de 30 à 60 € par mois, médiane 49 € ; consultants à 500 € par jour.
- * Montants nets : franchise en base de TVA.
+ * Placés légèrement sous le marché, à la demande d'Olivier. Montants nets : franchise en base de TVA.
  */
 export const OFFER = {
   audit: 'seo-audit',
@@ -558,7 +558,7 @@ export const OFFERS = [
     domain: DOMAIN.software,
     projectType: PROJECT_TYPE.web,
     title: { en: 'SEO and performance audit', fr: 'Audit SEO et performance' },
-    price: 590,
+    price: 490,
     billing: BILLING.once,
     lead: {
       en: 'Your existing site, measured: what holds it back on Google and on phones, and how to fix it, in order of impact.',
@@ -577,7 +577,7 @@ export const OFFERS = [
     domain: DOMAIN.software,
     projectType: PROJECT_TYPE.web,
     title: { en: 'Hosting and care', fr: 'Hébergement et suivi' },
-    price: 49,
+    price: 39,
     billing: BILLING.monthly,
     lead: {
       en: 'Your site hosted in the European Union, kept up to date and watched, with small changes included.',
@@ -595,7 +595,7 @@ export const OFFERS = [
     domain: DOMAIN.software,
     projectType: PROJECT_TYPE.web,
     title: { en: 'Business website', fr: 'Site vitrine' },
-    price: 2400,
+    price: 1990,
     billing: BILLING.deposit,
     lead: {
       en: 'Up to five pages, fast on any phone, found on Google, without a cookie banner.',
@@ -608,14 +608,14 @@ export const OFFERS = [
       { en: 'Sources handed over, you own everything', fr: 'Sources remises, tout vous appartient' },
     ],
     delay: { en: '3 to 4 weeks', fr: '3 à 4 semaines' },
-    note: { en: 'Each extra language: €490', fr: 'Langue supplémentaire : 490 €' },
+    note: { en: 'Each extra language: €390', fr: 'Langue supplémentaire : 390 €' },
   },
   {
     id: OFFER.device,
     domain: DOMAIN.hardware,
     projectType: PROJECT_TYPE.firmware,
     title: { en: 'Home Assistant feasibility study', fr: 'Étude « appareil dans Home Assistant »' },
-    price: 390,
+    price: 350,
     billing: BILLING.once,
     lead: {
       en: 'A device that only obeys its remote or its cloud: I capture what it exchanges and tell you whether local control is possible.',
@@ -634,7 +634,7 @@ export const OFFERS = [
     domain: DOMAIN.hardware,
     projectType: PROJECT_TYPE.electronics,
     title: { en: 'Circuit board feasibility study', fr: 'Étude de faisabilité carte électronique' },
-    price: 890,
+    price: 790,
     billing: BILLING.once,
     lead: {
       en: 'Before designing anything: what the board must do, with which parts, at what cost, and where the risks are.',
@@ -651,7 +651,7 @@ export const OFFERS = [
 ] as const satisfies readonly Offer[];
 
 /** Le reste se chiffre sur devis, à la journée. */
-export const DAY_RATE = 500;
+export const DAY_RATE = 450;
 
 export const PRICING = {
   title: { en: 'Pricing', fr: 'Tarifs' },
