@@ -1,6 +1,12 @@
 import { fail } from '@sveltejs/kit';
 import { allowed, CONTACT_RESULT, isValid, readContact, sendContact } from '#lib/server/contact.ts';
-import type { Actions } from './$types';
+import { OFFERS } from '#lib/content.ts';
+import type { Actions, PageServerLoad } from './$types';
+
+/** Le forfait choisi sur la page Tarifs (?offer=), s'il existe : il préremplit le formulaire. */
+export const load: PageServerLoad = ({ url }) => ({
+  offer: OFFERS.find((o) => o.id === url.searchParams.get('offer'))?.id,
+});
 
 export const actions: Actions = {
   default: async ({ request, getClientAddress }) => {

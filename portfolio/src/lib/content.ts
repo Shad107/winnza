@@ -3,7 +3,7 @@
  * elles lisent ce fichier. Ajouter une réalisation, c'est ajouter une entrée à WORK.
  * Règle : rien d'invérifiable. Chaque fait cité ici se constate en ligne ou dans un dépôt public.
  */
-import type { Text } from './i18n.ts';
+import type { Lang, Text } from './i18n.ts';
 
 /* ------------------------------------------------------------------ identité */
 
@@ -45,6 +45,7 @@ export const PATH = {
   work: '/work',
   approach: '/approach',
   about: '/about',
+  pricing: '/pricing',
   contact: '/contact',
   legal: '/legal',
 } as const;
@@ -506,7 +507,7 @@ export const ABOUT = {
   },
 } as const;
 
-/* ------------------------------------------------------------------ contact */
+/* ------------------------------------------------------------------ tarifs */
 
 export const PROJECT_TYPE = { web: 'web', electronics: 'electronics', firmware: 'firmware', other: 'other' } as const;
 export type ProjectType = (typeof PROJECT_TYPE)[keyof typeof PROJECT_TYPE];
@@ -517,6 +518,173 @@ export const PROJECT_TYPE_LABEL = {
   firmware: { en: 'Firmware or home automation', fr: 'Firmware ou domotique' },
   other: { en: 'Something else', fr: 'Autre chose' },
 } as const satisfies Record<ProjectType, Text>;
+
+
+/**
+ * Prix fixés le 2026-12-10 (décision déléguée par Olivier), au regard du marché relevé le même jour :
+ * site vitrine freelance de 800 à 3 000 €, médiane 3 500 € toutes offres ; audit SEO de 500 € (petit
+ * site) à 3 500 € ; maintenance de 30 à 60 € par mois, médiane 49 € ; consultants à 500 € par jour.
+ * Montants nets : franchise en base de TVA.
+ */
+export const OFFER = {
+  audit: 'seo-audit',
+  care: 'site-care',
+  site: 'showcase-site',
+  device: 'device-study',
+  board: 'board-study',
+} as const;
+export type OfferId = (typeof OFFER)[keyof typeof OFFER];
+
+/** Comment se règle un forfait. */
+export const BILLING = { once: 'once', monthly: 'monthly', deposit: 'deposit' } as const;
+export type Billing = (typeof BILLING)[keyof typeof BILLING];
+
+export interface Offer {
+  id: OfferId;
+  domain: Domain;
+  projectType: ProjectType;
+  title: Text;
+  price: number;
+  billing: Billing;
+  lead: Text;
+  includes: readonly Text[];
+  delay: Text;
+  note?: Text;
+}
+
+export const OFFERS = [
+  {
+    id: OFFER.audit,
+    domain: DOMAIN.software,
+    projectType: PROJECT_TYPE.web,
+    title: { en: 'SEO and performance audit', fr: 'Audit SEO et performance' },
+    price: 590,
+    billing: BILLING.once,
+    lead: {
+      en: 'Your existing site, measured: what holds it back on Google and on phones, and how to fix it, in order of impact.',
+      fr: 'Votre site actuel, mesuré : ce qui le freine sur Google et sur téléphone, et comment le corriger, par ordre d’effet.',
+    },
+    includes: [
+      { en: 'Lighthouse on mobile and desktop, key pages', fr: 'Lighthouse sur mobile et ordinateur, pages clés' },
+      { en: 'Titles, descriptions, headings, structured data', fr: 'Titres, descriptions, intertitres, données structurées' },
+      { en: 'Indexing checked in Search Console', fr: 'Indexation vérifiée dans la Search Console' },
+      { en: 'Prioritised list of fixes and a 30-minute call', fr: 'Liste des corrections par priorité et 30 minutes d’échange' },
+    ],
+    delay: { en: 'Report within 5 working days, up to 50 pages', fr: 'Rapport sous 5 jours ouvrés, jusqu’à 50 pages' },
+  },
+  {
+    id: OFFER.care,
+    domain: DOMAIN.software,
+    projectType: PROJECT_TYPE.web,
+    title: { en: 'Hosting and care', fr: 'Hébergement et suivi' },
+    price: 49,
+    billing: BILLING.monthly,
+    lead: {
+      en: 'Your site hosted in the European Union, kept up to date and watched, with small changes included.',
+      fr: 'Votre site hébergé dans l’Union européenne, tenu à jour et surveillé, avec les petites retouches comprises.',
+    },
+    includes: [
+      { en: 'Hosting, HTTPS certificate, daily backups', fr: 'Hébergement, certificat HTTPS, sauvegarde quotidienne' },
+      { en: 'Updates and uptime monitoring', fr: 'Mises à jour et surveillance de disponibilité' },
+      { en: '30 minutes of changes each month', fr: '30 minutes de modifications chaque mois' },
+    ],
+    delay: { en: 'No commitment, cancel any month', fr: 'Sans engagement, résiliable chaque mois' },
+  },
+  {
+    id: OFFER.site,
+    domain: DOMAIN.software,
+    projectType: PROJECT_TYPE.web,
+    title: { en: 'Business website', fr: 'Site vitrine' },
+    price: 2400,
+    billing: BILLING.deposit,
+    lead: {
+      en: 'Up to five pages, fast on any phone, found on Google, without a cookie banner.',
+      fr: 'Jusqu’à cinq pages, rapide sur tous les téléphones, trouvé sur Google, sans bandeau de cookies.',
+    },
+    includes: [
+      { en: 'Design, structure and copy review', fr: 'Maquette, structure et relecture des textes' },
+      { en: 'Technical SEO and cookie-free analytics', fr: 'SEO technique et mesure d’audience sans cookie' },
+      { en: 'Contact form and launch', fr: 'Formulaire de contact et mise en ligne' },
+      { en: 'Sources handed over, you own everything', fr: 'Sources remises, tout vous appartient' },
+    ],
+    delay: { en: '3 to 4 weeks', fr: '3 à 4 semaines' },
+    note: { en: 'Each extra language: €490', fr: 'Langue supplémentaire : 490 €' },
+  },
+  {
+    id: OFFER.device,
+    domain: DOMAIN.hardware,
+    projectType: PROJECT_TYPE.firmware,
+    title: { en: 'Home Assistant feasibility study', fr: 'Étude « appareil dans Home Assistant »' },
+    price: 390,
+    billing: BILLING.once,
+    lead: {
+      en: 'A device that only obeys its remote or its cloud: I capture what it exchanges and tell you whether local control is possible.',
+      fr: 'Un appareil qui n’obéit qu’à sa télécommande ou à son cloud : je capture ce qu’il échange et je vous dis si un pilotage local est possible.',
+    },
+    includes: [
+      { en: 'Radio capture or bus analysis of one device', fr: 'Capture radio ou analyse du bus d’un appareil' },
+      { en: 'Clear verdict: feasible or not, and why', fr: 'Un verdict net : faisable ou non, et pourquoi' },
+      { en: 'Method and cost of the next step', fr: 'Méthode et coût de la suite' },
+    ],
+    delay: { en: 'About 2 weeks after receiving the remote', fr: 'Environ 2 semaines après réception de la télécommande' },
+    note: { en: 'Deducted from the build if you order it', fr: 'Déduite de la réalisation si vous la commandez' },
+  },
+  {
+    id: OFFER.board,
+    domain: DOMAIN.hardware,
+    projectType: PROJECT_TYPE.electronics,
+    title: { en: 'Circuit board feasibility study', fr: 'Étude de faisabilité carte électronique' },
+    price: 890,
+    billing: BILLING.once,
+    lead: {
+      en: 'Before designing anything: what the board must do, with which parts, at what cost, and where the risks are.',
+      fr: 'Avant de dessiner quoi que ce soit : ce que la carte doit faire, avec quels composants, à quel coût, et où sont les risques.',
+    },
+    includes: [
+      { en: 'Written requirements and block diagram', fr: 'Cahier des charges écrit et schéma de principe' },
+      { en: 'Component choice and priced bill of materials', fr: 'Choix des composants et nomenclature chiffrée' },
+      { en: 'Radio, power and compliance risks', fr: 'Risques radio, alimentation et conformité' },
+    ],
+    delay: { en: 'About 2 weeks', fr: 'Environ 2 semaines' },
+    note: { en: 'Deducted from the design if you order it', fr: 'Déduite de la conception si vous la commandez' },
+  },
+] as const satisfies readonly Offer[];
+
+/** Le reste se chiffre sur devis, à la journée. */
+export const DAY_RATE = 500;
+
+export const PRICING = {
+  title: { en: 'Pricing', fr: 'Tarifs' },
+  seoTitle: { en: 'Pricing: websites, audits and electronics studies', fr: 'Tarifs : sites web, audits et études électroniques' },
+  lead: {
+    en: 'Fixed prices for well-defined work. Everything else is quoted after a free 30-minute call.',
+    fr: 'Des prix fixes pour les travaux bien définis. Le reste se chiffre après un premier échange gratuit de 30 minutes.',
+  },
+  per: { once: { en: '', fr: '' }, monthly: { en: '/ month', fr: '/ mois' }, deposit: { en: '', fr: '' } },
+  paid: {
+    once: { en: 'Paid when ordered', fr: 'Réglé à la commande' },
+    monthly: { en: 'Billed monthly', fr: 'Facturé chaque mois' },
+    deposit: { en: '30% deposit, balance on delivery', fr: 'Acompte de 30 %, solde à la livraison' },
+  },
+  order: { en: 'Request this offer', fr: 'Demander ce forfait' },
+  customTitle: { en: 'Everything else, on quote', fr: 'Le reste, sur devis' },
+  custom: {
+    en: 'Full board design, custom firmware, online shops, integrations: quoted per project, on the basis of a day rate.',
+    fr: 'Conception complète d’une carte, firmware sur mesure, boutiques en ligne, intégrations : chiffrés au projet, sur la base d’un tarif journalier.',
+  },
+  dayRate: { en: 'Day rate', fr: 'Tarif journalier' },
+  vat: { en: 'Net prices, VAT not applicable (French franchise scheme, art. 293 B CGI).', fr: 'Prix nets, TVA non applicable, art. 293 B du CGI.' },
+  offerPrefix: { en: 'Offer:', fr: 'Forfait :' },
+} as const;
+
+const LOCALE_TAG = { fr: 'fr-FR', en: 'en-GB' } as const satisfies Record<Lang, string>;
+
+/** Un montant en euros, à la française ou à l'anglaise. */
+export const euros = (lang: Lang, n: number): string =>
+  new Intl.NumberFormat(LOCALE_TAG[lang], { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+
+/* ------------------------------------------------------------------ contact */
+
 
 export const CONTACT = {
   title: { en: 'Start a project', fr: 'Démarrer un projet' },
@@ -547,6 +715,7 @@ export const UI = {
     work: { en: 'Work', fr: 'Réalisations' },
     approach: { en: 'Approach', fr: 'Méthode' },
     about: { en: 'About', fr: 'À propos' },
+    pricing: { en: 'Pricing', fr: 'Tarifs' },
     contact: { en: 'Contact', fr: 'Contact' },
   },
   cta: { en: 'Start a project', fr: 'Démarrer un projet' },

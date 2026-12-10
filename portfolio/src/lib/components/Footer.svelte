@@ -25,6 +25,7 @@
       <h2>Winnza</h2>
       <ul>
         <li><a href={href(lang, PATH.approach)}>{UI.nav.approach[lang]}</a></li>
+        <li><a href={href(lang, PATH.pricing)}>{UI.nav.pricing[lang]}</a></li>
         <li><a href={href(lang, PATH.about)}>{UI.nav.about[lang]}</a></li>
         <li><a href={href(lang, PATH.contact)}>{UI.nav.contact[lang]}</a></li>
         <li><a href={SITE.github} rel="me">GitHub</a></li>

@@ -16,3 +16,11 @@ test('la langue et le chemin se lisent dans l’adresse', () => {
   assert.equal(stripLang('/en'), '/');
   assert.equal(stripLang('/en/contact'), '/contact');
 });
+
+test('chaque forfait a un prix positif et un texte dans les deux langues', async () => {
+  const { OFFERS } = await import('../src/lib/content.ts');
+  for (const o of OFFERS) {
+    assert.ok(Number.isInteger(o.price) && o.price > 0, o.id);
+    assert.ok(o.title.fr && o.title.en && o.lead.fr && o.lead.en, o.id);
+  }
+});

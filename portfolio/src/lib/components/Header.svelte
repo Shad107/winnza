@@ -12,6 +12,7 @@
   const pages = [
     { path: PATH.work, label: UI.nav.work },
     { path: PATH.approach, label: UI.nav.approach },
+    { path: PATH.pricing, label: UI.nav.pricing },
     { path: PATH.about, label: UI.nav.about },
   ] as const;
   const current = $derived(stripLang(page.url.pathname));

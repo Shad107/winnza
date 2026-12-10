@@ -1,6 +1,6 @@
 /** Les données structurées schema.org du site, construites depuis le contenu déclaré. */
 import { href, type Lang } from './i18n.ts';
-import { PATH, type Service, SERVICES, SITE, type Work } from './content.ts';
+import { PATH, type Offer, type Service, SERVICES, SITE, type Work } from './content.ts';
 
 const url = (lang: Lang, path: string): string => `${SITE.url}${href(lang, path)}`;
 
@@ -49,6 +49,19 @@ export const serviceLd = (lang: Lang, s: Service): object => ({
   url: url(lang, `${PATH.services}/${s.id}`),
   provider: { '@id': `${SITE.url}/#studio` },
   areaServed: 'Europe',
+});
+
+/** Un forfait au prix affiché, pour les moteurs de recherche. */
+export const offerLd = (lang: Lang, o: Offer): object => ({
+  '@context': 'https://schema.org',
+  '@type': 'Offer',
+  name: o.title[lang],
+  description: o.lead[lang],
+  price: o.price,
+  priceCurrency: 'EUR',
+  url: url(lang, PATH.pricing),
+  seller: { '@id': `${SITE.url}/#studio` },
+  itemOffered: { '@type': 'Service', name: o.title[lang], provider: { '@id': `${SITE.url}/#studio` } },
 });
 
 export const workLd = (lang: Lang, w: Work): object => ({

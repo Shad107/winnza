@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CONTACT, PATH, PROJECT_TYPE, PROJECT_TYPE_LABEL, SITE, UI } from '#lib/content.ts';
+  import { CONTACT, OFFERS, PATH, PRICING, PROJECT_TYPE, PROJECT_TYPE_LABEL, SITE, UI } from '#lib/content.ts';
   import { CONTACT_RESULT } from '#lib/contact-result.ts';
   import { breadcrumbs } from '#lib/seo.ts';
   import Seo from '#lib/components/Seo.svelte';
@@ -7,6 +7,9 @@
   let { data, form } = $props();
   const lang = $derived(data.lang);
   const v = $derived(form && 'values' in form ? form.values : undefined);
+  const offer = $derived(OFFERS.find((o) => o.id === data.offer));
+  const type = $derived(v?.type ?? offer?.projectType);
+  const message = $derived(v?.message ?? (offer ? `${PRICING.offerPrefix[lang]} ${offer.title[lang]}\n\n` : ''));
 </script>
 
 <Seo {lang} title={CONTACT.title[lang]} description={CONTACT.lead[lang]}
@@ -28,11 +31,11 @@
         <label>{CONTACT.company[lang]}<input name="company" maxlength="120" autocomplete="organization" value={v?.company ?? ''} /></label>
         <label>{CONTACT.type[lang]}
           <select name="type">
-            {#each Object.values(PROJECT_TYPE) as t (t)}<option value={t} selected={v?.type === t}>{PROJECT_TYPE_LABEL[t][lang]}</option>{/each}
+            {#each Object.values(PROJECT_TYPE) as t (t)}<option value={t} selected={type === t}>{PROJECT_TYPE_LABEL[t][lang]}</option>{/each}
           </select>
         </label>
       </div>
-      <label>{CONTACT.message[lang]}<textarea name="message" required minlength="10" maxlength="5000" rows="7">{v?.message ?? ''}</textarea></label>
+      <label>{CONTACT.message[lang]}<textarea name="message" required minlength="10" maxlength="5000" rows="7">{message}</textarea></label>
       <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
       <button class="btn btn-primary" type="submit">{CONTACT.send[lang]}</button>
     </form>
