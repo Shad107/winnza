@@ -29,8 +29,8 @@
       </ul>
     </div>
     <div class="visual" aria-hidden="true">
-      <figure class="shot web"><img src="/work/isno.webp" alt="" width="1280" height="800" /></figure>
-      <figure class="shot board"><img src="/work/super.webp" alt="" width="1280" height="1231" /></figure>
+      <figure class="shot web"><img src="/hero/web.webp" alt="" width="1440" height="900" /></figure>
+      <figure class="shot board"><img src="/hero/board.webp" alt="" width="1280" height="1231" /></figure>
       <span class="chip c1">ESP32-S3 · 433 / 868 MHz</span>
       <span class="chip c2">SSR · SEO · Stripe</span>
     </div>

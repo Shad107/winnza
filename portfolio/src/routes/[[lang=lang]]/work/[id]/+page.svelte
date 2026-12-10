@@ -1,6 +1,6 @@
 <script lang="ts">
   import { href } from '#lib/i18n.ts';
-  import { FIT, KIND_LABEL, PATH, SERVICES, UI } from '#lib/content.ts';
+  import { KIND_LABEL, PATH, SERVICES, UI } from '#lib/content.ts';
   import { breadcrumbs, workLd } from '#lib/seo.ts';
   import Seo from '#lib/components/Seo.svelte';
   import PageHead from '#lib/components/PageHead.svelte';
@@ -18,7 +18,7 @@
 <PageHead {lang} eyebrow={KIND_LABEL[w.kind][lang]} title={w.title} lead={w.summary[lang]} trail={[{ label: UI.nav.work[lang], path: PATH.work }]} />
 
 <section class="wrap cover">
-  <img src={w.image.src} alt={w.image.alt[lang]} width="1280" height="800" class:top={w.image.fit === FIT.top} />
+  <img src={w.image.src} alt={w.image.alt[lang]} width="1600" height="1000" />
 </section>
 
 <section class="wrap section body">
@@ -52,7 +52,6 @@
 <style>
   .cover { margin-top: -2.5rem; position: relative; z-index: 1; }
   .cover img { width: 100%; max-height: 34rem; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow); }
-  .cover img.top { object-position: top; }
   .body { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 4rem; }
   .text { display: grid; gap: 1.1rem; align-content: start; }
   .text h2 { font-size: 1.4rem; margin-top: 1.25rem; }

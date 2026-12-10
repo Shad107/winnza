@@ -183,9 +183,6 @@ export const KIND_DOMAIN = {
   software: DOMAIN.software,
 } as const satisfies Record<Kind, Domain>;
 
-/** Cadrage d'une image : centrée (photo) ou calée en haut (capture d'écran). */
-export const FIT = { cover: 'cover', top: 'top' } as const;
-export type Fit = (typeof FIT)[keyof typeof FIT];
 
 export interface Link { label: Text; href: string }
 
@@ -200,7 +197,8 @@ export interface Work {
   done: readonly Text[];
   outcome: readonly Text[];
   stack: readonly string[];
-  image: { src: string; alt: Text; fit: Fit };
+  /** Une couverture au format 16:10 (1600 x 1000). */
+  image: { src: string; alt: Text };
   links: readonly Link[];
 }
 
@@ -233,7 +231,7 @@ export const WORK = [
       { en: 'Hardware sources published under CERN-OHL-S', fr: 'Sources matérielles publiées sous licence CERN-OHL-S' },
     ],
     stack: ['KiCad', 'ESP32-S3', 'CC1101', 'JLCPCB'],
-    image: { src: '/work/super.webp', alt: { en: 'The assembled ISNO Super board with its SMA antenna connector', fr: 'La carte ISNO Super assemblée, avec son connecteur d’antenne SMA' }, fit: FIT.cover },
+    image: { src: '/work/super.webp', alt: { en: 'The assembled ISNO Super board with its SMA antenna connector', fr: 'La carte ISNO Super assemblée, avec son connecteur d’antenne SMA' } },
     links: [
       { label: SEE_REPO, href: 'https://github.com/Isno-Open/OpenSuperRF' },
       { label: { en: 'Product page', fr: 'Page produit' }, href: 'https://www.isno.fr/projets/openprofalux' },
@@ -264,7 +262,7 @@ export const WORK = [
       { en: 'Open source, MIT licence', fr: 'Open source, licence MIT' },
     ],
     stack: ['ESP32', 'CC1101', 'C++', 'MQTT', 'Home Assistant'],
-    image: { src: '/work/openprofalux.webp', alt: { en: 'OpenProfalux embedded web interface, device pairing screen', fr: 'Interface web embarquée d’OpenProfalux, écran d’appairage' }, fit: FIT.top },
+    image: { src: '/work/openprofalux.webp', alt: { en: 'The OpenProfalux box on a table, sending to the roller shutters', fr: 'Le boîtier OpenProfalux posé sur une table, qui émet vers les volets roulants' } },
     links: [{ label: SEE_REPO, href: 'https://github.com/Isno-Open/OpenProfalux' }],
   },
   {
@@ -292,7 +290,7 @@ export const WORK = [
       { en: 'Test bench mirrors production for safe changes', fr: 'Un banc d’essai copie la production pour changer sans risque' },
     ],
     stack: ['Astro', 'Stripe', 'Dolibarr', 'Matomo', 'Docker'],
-    image: { src: '/work/isno.webp', alt: { en: 'isno.fr home page', fr: 'Page d’accueil d’isno.fr' }, fit: FIT.top },
+    image: { src: '/work/isno.webp', alt: { en: 'isno.fr on desktop and phone', fr: 'isno.fr sur ordinateur et sur téléphone' } },
     links: [{ label: SEE_SITE, href: 'https://www.isno.fr/' }],
   },
   {
@@ -316,7 +314,7 @@ export const WORK = [
     ],
     outcome: [{ en: 'Live service with a public free trial', fr: 'Service en ligne avec un essai gratuit public' }],
     stack: ['Nuxt', 'LLM', 'Qdrant', 'Stripe'],
-    image: { src: '/work/coreprose.webp', alt: { en: 'CoreProse home page', fr: 'Page d’accueil de CoreProse' }, fit: FIT.top },
+    image: { src: '/work/coreprose.webp', alt: { en: 'CoreProse on desktop and phone', fr: 'CoreProse sur ordinateur et sur téléphone' } },
     links: [{ label: SEE_SITE, href: 'https://coreprose.com/' }],
   },
   {
@@ -340,7 +338,7 @@ export const WORK = [
     ],
     outcome: [{ en: 'No third-party host and no cookie, so no consent banner', fr: 'Aucun hôte tiers ni cookie, donc pas de bandeau de consentement' }],
     stack: ['WordPress', 'Gutenberg', 'Yoast'],
-    image: { src: '/work/gabie.webp', alt: { en: 'Ambulances Gabie home page', fr: 'Page d’accueil d’Ambulances Gabie' }, fit: FIT.top },
+    image: { src: '/work/gabie.webp', alt: { en: 'Ambulances Gabie on desktop and phone', fr: 'Ambulances Gabie sur ordinateur et sur téléphone' } },
     links: [{ label: SEE_SITE, href: 'https://www.ambulances-gabie.fr/' }],
   },
   {
@@ -364,7 +362,7 @@ export const WORK = [
     ],
     outcome: [{ en: 'Shop online with a catalogue browsable by appliance', fr: 'Boutique en ligne, catalogue consultable par appareil' }],
     stack: ['WordPress', 'WooCommerce'],
-    image: { src: '/work/ccservice.webp', alt: { en: 'CCService home page', fr: 'Page d’accueil de CCService' }, fit: FIT.top },
+    image: { src: '/work/ccservice.webp', alt: { en: 'CCService on desktop and phone', fr: 'CCService sur ordinateur et sur téléphone' } },
     links: [{ label: SEE_SITE, href: 'https://www.ccservice.fr/' }],
   },
   {
@@ -388,7 +386,7 @@ export const WORK = [
     ],
     outcome: [{ en: 'Open source, documented register map', fr: 'Open source, carte des registres documentée' }],
     stack: ['ESP32', 'Micronova', 'MQTT', 'Home Assistant'],
-    image: { src: '/work/xtraflame.webp', alt: { en: 'The Wi-Fi module board of an Extraflame stove', fr: 'La carte du module Wi-Fi d’un poêle Extraflame' }, fit: FIT.cover },
+    image: { src: '/work/xtraflame.webp', alt: { en: 'The Wi-Fi module board of an Extraflame stove', fr: 'La carte du module Wi-Fi d’un poêle Extraflame' } },
     links: [{ label: SEE_REPO, href: 'https://github.com/Isno-Open/OpenXtraflame' }],
   },
   {
@@ -412,7 +410,7 @@ export const WORK = [
     ],
     outcome: [{ en: 'Published as an open repository with a full write-up', fr: 'Publié en dépôt ouvert, avec un article complet' }],
     stack: ['Node-RED', 'Victron GX', 'Home Assistant'],
-    image: { src: '/work/victron.webp', alt: { en: 'The write-up describing the battery control', fr: 'L’article qui décrit le pilotage de la batterie' }, fit: FIT.top },
+    image: { src: '/work/victron.webp', alt: { en: 'The write-up describing the battery control', fr: 'L’article qui décrit le pilotage de la batterie' } },
     links: [
       { label: { en: 'Write-up', fr: 'L’article' }, href: 'https://www.isno.fr/projets/batterie-victron-node-red-home-assistant-3erl' },
       { label: SEE_REPO, href: 'https://github.com/Isno-Open/victron-dess-3erl' },
