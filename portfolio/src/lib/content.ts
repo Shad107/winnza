@@ -894,8 +894,8 @@ export const TERMS: { title: Text; lead: Text; sections: readonly { title: Text;
           fr: 'Une étude de faisabilité rend un avis technique argumenté. Sa conclusion peut être que le projet n’est pas faisable, ou pas à un coût raisonnable : l’étude reste due, puisque c’est cette réponse qu’elle apporte. Son prix est déduit de la réalisation si le client la commande ensuite.',
         },
         {
-          en: 'Equipment lent for a study is returned at the end of the study. Returning a remote control is included, within mainland France; returning a larger device, or shipping outside mainland France, is quoted beforehand.',
-          fr: 'Le matériel confié pour une étude est rendu à la fin de l’étude. Le retour d’une télécommande est compris, en France métropolitaine ; celui d’un appareil plus volumineux, ou hors de France métropolitaine, est chiffré au préalable.',
+          en: 'Equipment lent for a study is returned at the end of the study. Shipping, both ways, is paid by the client: the return cost is given to them before it is sent.',
+          fr: 'Le matériel confié pour une étude est rendu à la fin de l’étude. Son transport, à l’aller comme au retour, est à la charge du client : le coût du retour lui est indiqué avant l’envoi.',
         },
       ],
     },
