@@ -11,6 +11,8 @@ export const SITE = {
   name: 'Winnza',
   owner: 'Olivier Delafosse',
   email: 'olivier@isno.fr',
+  /** L'adresse de l'établissement de l'EI (validée par Olivier le 2026-12-10), dite dans les mentions légales et les CGV. */
+  address: '8 rue Robert Schuman, 77500 Chelles',
   github: 'https://github.com/Shad107',
   url: 'https://www.winnza.eu',
   area: { en: 'Paris area, France', fr: 'Région parisienne' },
@@ -897,8 +899,8 @@ export const LEGAL = {
   title: { en: 'Legal notice', fr: 'Mentions légales' },
   lines: [
     {
-      en: 'Publisher: Olivier Delafosse, sole trader (entrepreneur individuel), SIREN 538 125 550, RCS Meaux, France.',
-      fr: 'Éditeur : Olivier Delafosse, entrepreneur individuel, SIREN 538 125 550, RCS Meaux.',
+      en: `Publisher: Olivier Delafosse, sole trader (entrepreneur individuel), SIREN 538 125 550, RCS Meaux, ${SITE.address}, France. Contact: ${SITE.email}.`,
+      fr: `Éditeur : Olivier Delafosse, entrepreneur individuel, SIREN 538 125 550, RCS Meaux, ${SITE.address}. Contact : ${SITE.email}.`,
     },
     { en: 'Publication director: Olivier Delafosse.', fr: 'Directeur de la publication : Olivier Delafosse.' },
     { en: 'Hosting: OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.', fr: 'Hébergement : OVH SAS, 2 rue Kellermann, 59100 Roubaix.' },
@@ -1012,8 +1014,8 @@ export const TERMS: { title: Text; lead: Text; sections: readonly { title: Text;
     {
       title: { en: 'Provider', fr: 'Prestataire' },
       body: [{
-        en: 'Olivier Delafosse, sole trader (entrepreneur individuel, micro-enterprise), trading as Winnza and ISNO, SIREN 538 125 550, RCS Meaux, France. Contact: olivier@isno.fr. VAT not applicable, article 293 B of the French tax code.',
-        fr: 'Olivier Delafosse, entrepreneur individuel (micro-entreprise), exerçant sous les noms Winnza et ISNO, SIREN 538 125 550, RCS de Meaux. Contact : olivier@isno.fr. TVA non applicable, article 293 B du CGI.',
+        en: `Olivier Delafosse, sole trader (entrepreneur individuel, micro-enterprise), trading as Winnza and ISNO, SIREN 538 125 550, RCS Meaux, ${SITE.address}, France. Contact: ${SITE.email}. VAT not applicable, article 293 B of the French tax code.`,
+        fr: `Olivier Delafosse, entrepreneur individuel (micro-entreprise), exerçant sous les noms Winnza et ISNO, SIREN 538 125 550, RCS de Meaux, ${SITE.address}. Contact : ${SITE.email}. TVA non applicable, article 293 B du CGI.`,
       }],
     },
     {
