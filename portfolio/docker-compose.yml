@@ -1,7 +1,14 @@
 # Le portfolio sur le serveur : la préversion (beta) et le site public (site), même image.
 #   docker compose up -d --build
 # .env (jamais commité) : BETA_CODE (coffre « beta.winnza.eu (code d accès) »), et pour le formulaire de contact
-# SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, CONTACT_TO (coffre « Infomaniak - olivier@isno.fr (mail) »).
+# SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, CONTACT_TO (coffre « Infomaniak - olivier@isno.fr (mail) »),
+# et pour les commandes SERVICE_REQUEST_URL, SERVICE_REQUEST_SECRET (même secret que le connecteur d'isno.fr).
+#
+# BODY_SIZE_LIMIT : un formulaire de commande peut porter des documents. Ce n'est qu'un PLAFOND DE TRANSPORT,
+# plus large que la règle : ce qu'une commande peut joindre, c'est le connecteur d'isno.fr qui le décide et le
+# publie (GET /shop/service-request/rules). Sans lui, SvelteKit refuse tout au-delà de 512 ko.
+x-body-limit: &body-limit BODY_SIZE_LIMIT=60M
+
 services:
   beta:
     build: .
@@ -11,6 +18,7 @@ services:
     env_file: [.env]
     environment:
       - ORIGIN=https://beta-winnza.isno.fr
+      - *body-limit
     networks: [proxy]
 
   # le site public www.winnza.eu : même image, sans porte d'accès (BETA_CODE vide), indexable
@@ -22,6 +30,7 @@ services:
     environment:
       - ORIGIN=https://www.winnza.eu
       - BETA_CODE=
+      - *body-limit
     networks: [proxy]
 
 networks:

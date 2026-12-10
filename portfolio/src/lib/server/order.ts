@@ -5,6 +5,10 @@
  * la charte des autres courriels. Une RÉFÉRENCE les relie au paiement : le lien Stripe la porte
  * (`client_reference_id`). Ce serveur n'a aucune clé Stripe, seulement le secret de cet envoi
  * (SERVICE_REQUEST_URL et SERVICE_REQUEST_SECRET dans son environnement).
+ *
+ * Les documents joints (cahier des charges, dossier technique, photos) partent dans le MÊME envoi : la
+ * demande et ses fichiers sont enregistrés ensemble ou pas du tout. Ce qu'on peut joindre, c'est le
+ * connecteur qui le décide et le publie ; ce serveur le lit (`fileRules`), il n'en garde pas de copie.
  */
 import type { Lang } from '../i18n.ts';
 import { QUESTION_KIND, questionsOf, type Offer, type Question } from '../content.ts';
@@ -13,12 +17,60 @@ import { EMAIL } from './contact.ts';
 /** Longueur maximale d'une réponse, selon la forme de la question. */
 const MAX_LENGTH = { [QUESTION_KIND.line]: 200, [QUESTION_KIND.text]: 2000, [QUESTION_KIND.choice]: 40 } as const;
 
-export interface OrderInput { values: Record<string, string>; trap: string }
+export interface OrderInput { values: Record<string, string>; trap: string; files: File[] }
+
+/** Le nom du champ des documents, dans le formulaire comme dans l'envoi au connecteur. */
+export const FILES_FIELD = 'files';
 
 export const readOrder = (form: FormData, offer: Offer): OrderInput => {
   const values: Record<string, string> = {};
   for (const q of questionsOf(offer)) values[q.id] = String(form.get(q.id) ?? '').trim();
-  return { values, trap: String(form.get('website') ?? '').trim() };
+  // un champ de fichier laissé vide arrive comme un fichier sans nom ni contenu : ce n'est pas un document
+  const files = form.getAll(FILES_FIELD).filter((f): f is File => typeof f !== 'string' && (f.size > 0 || f.name !== ''));
+  return { values, trap: String(form.get('website') ?? '').trim(), files };
+};
+
+/** Ce qu'une commande peut joindre, tel que le connecteur le publie. */
+export interface FileRules { maxFiles: number; maxFileBytes: number; maxTotalBytes: number; extensions: readonly string[] }
+
+const isFileRules = (x: unknown): x is FileRules => {
+  const r = x as Partial<FileRules> | null;
+  return typeof r === 'object' && r !== null
+    && [r.maxFiles, r.maxFileBytes, r.maxTotalBytes].every((n) => typeof n === 'number' && Number.isFinite(n) && n > 0)
+    && Array.isArray(r.extensions) && r.extensions.every((e) => typeof e === 'string');
+};
+
+let rulesCache: { at: number; rules: FileRules } | null = null;
+const RULES_TTL_MS = 10 * 60 * 1000;
+
+/** Les règles des documents, lues sur le connecteur (cache de 10 minutes). null s'il ne répond pas ou
+ *  répond autre chose : le formulaire n'offre alors pas de documents, plutôt que des limites inventées. */
+export const fileRules = async (now = Date.now()): Promise<FileRules | null> => {
+  if (rulesCache && now - rulesCache.at < RULES_TTL_MS) return rulesCache.rules;
+  const base = process.env.SERVICE_REQUEST_URL;
+  if (!base) return null;
+  try {
+    const r = await fetch(`${base}/rules`, { signal: AbortSignal.timeout(5_000) });
+    const rules: unknown = r.ok ? await r.json() : null;
+    if (!isFileRules(rules)) return null;
+    rulesCache = { at: now, rules };
+    return rules;
+  } catch {
+    return null;
+  }
+};
+
+/** Les documents respectent-ils les règles ? Sans règles (connecteur muet), aucun document n'est admis. */
+export const areFilesValid = (files: readonly { name: string; size: number }[], rules: FileRules | null): boolean => {
+  if (files.length === 0) return true;
+  if (rules === null || files.length > rules.maxFiles) return false;
+  let total = 0;
+  for (const f of files) {
+    const ext = (f.name.match(/\.([a-z0-9]+)$/i)?.[1] ?? '').toLowerCase();
+    if (!rules.extensions.includes(ext) || f.size === 0 || f.size > rules.maxFileBytes) return false;
+    total += f.size;
+  }
+  return total <= rules.maxTotalBytes;
 };
 
 /** Une réponse acceptable : présente si obligatoire, pas trop longue, dans la liste pour un choix. */
@@ -69,16 +121,30 @@ export const serviceRequest = (offer: Offer, lang: Lang, ref: string, o: OrderIn
     .map((q) => ({ label: q.label.fr, value: shown(q, o.values[q.id] ?? '') })),
 });
 
-/** Transmet la demande. Rend false si le serveur n'est pas configuré ou si le connecteur refuse. */
-export const sendOrder = async (offer: Offer, lang: Lang, ref: string, o: OrderInput): Promise<boolean> => {
+/** L'envoi d'une commande au connecteur, en une forme : la demande en JSON, puis les documents. */
+export const orderForm = (offer: Offer, lang: Lang, ref: string, o: OrderInput): FormData => {
+  const fd = new FormData();
+  fd.set('request', JSON.stringify(serviceRequest(offer, lang, ref, o)));
+  for (const f of o.files) fd.append(FILES_FIELD, f, f.name);
+  return fd;
+};
+
+/** Ce qu'est devenu l'envoi. */
+export const SEND = { sent: 'sent', filesRefused: 'files-refused', failed: 'failed' } as const;
+export type SendOutcome = (typeof SEND)[keyof typeof SEND];
+
+/** Transmet la demande et ses documents. Un 400 du connecteur qui porte des documents est un refus de
+ *  documents (ses réponses ont déjà passé le même contrôle ici) ; tout le reste est un échec. */
+export const sendOrder = async (offer: Offer, lang: Lang, ref: string, o: OrderInput): Promise<SendOutcome> => {
   const { SERVICE_REQUEST_URL, SERVICE_REQUEST_SECRET } = process.env;
-  if (!SERVICE_REQUEST_URL || !SERVICE_REQUEST_SECRET) return false;
+  if (!SERVICE_REQUEST_URL || !SERVICE_REQUEST_SECRET) return SEND.failed;
   const r = await fetch(SERVICE_REQUEST_URL, {
     method: 'POST',
-    headers: { authorization: `Bearer ${SERVICE_REQUEST_SECRET}`, 'content-type': 'application/json' },
-    body: JSON.stringify(serviceRequest(offer, lang, ref, o)),
-    signal: AbortSignal.timeout(10_000),
+    headers: { authorization: `Bearer ${SERVICE_REQUEST_SECRET}` },
+    body: orderForm(offer, lang, ref, o),
+    signal: AbortSignal.timeout(60_000),
   });
-  if (!r.ok) console.error(`commande ${ref} : le connecteur répond ${r.status}`);
-  return r.ok;
+  if (r.ok) return SEND.sent;
+  console.error(`commande ${ref} : le connecteur répond ${r.status} ${await r.text().catch(() => '')}`);
+  return r.status === 400 && o.files.length > 0 ? SEND.filesRefused : SEND.failed;
 };

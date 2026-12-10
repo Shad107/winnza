@@ -8,14 +8,17 @@
   const lang = $derived(data.lang);
   const offer = $derived(OFFERS.find((o) => o.id === data.offer));
   const v = $derived(form && 'values' in form ? form.values : undefined);
+  const rules = $derived(data.rules);
+  const mb = (n: number) => Math.round(n / 1024 / 1024);
 </script>
 
 {#if offer}
 <Seo {lang} title="{ORDER.title[lang]} : {offer.title[lang]}" description={ORDER.lead[lang]} noindex />
 <PageHead {lang} title={offer.title[lang]} lead={ORDER.lead[lang]} eyebrow={ORDER.title[lang]} />
 <section class="wrap section body">
-  <form method="POST">
+  <form method="POST" enctype="multipart/form-data">
     {#if form?.result === CONTACT_RESULT.invalid}<p class="notice bad" role="alert">{ORDER.invalid[lang]}</p>{/if}
+    {#if form?.result === CONTACT_RESULT.filesRefused}<p class="notice bad" role="alert">{ORDER.filesRefused[lang]}</p>{/if}
     {#if form?.result === CONTACT_RESULT.failed}<p class="notice bad" role="alert">{ORDER.failed[lang]} <a href="mailto:{SITE.email}">{SITE.email}</a></p>{/if}
     {#each questionsOf(offer) as q (q.id)}
       <label>
@@ -34,6 +37,15 @@
         {#if q.hint}<small class="hint">{q.hint[lang]}</small>{/if}
       </label>
     {/each}
+    {#if rules}
+      <label>
+        <span>{ORDER.documents[lang]} <small>{ORDER.optional[lang]}</small></span>
+        <input name="files" type="file" multiple accept={rules.extensions.map((e) => `.${e}`).join(',')} />
+        {#if 'documents' in offer}<small class="hint">{offer.documents[lang]}</small>{/if}
+        <small class="hint">{ORDER.limits[lang](rules.maxFiles, mb(rules.maxFileBytes), mb(rules.maxTotalBytes))}</small>
+        {#if form && 'hadFiles' in form && form.hadFiles}<small class="again" role="alert">{ORDER.filesAgain[lang]}</small>{/if}
+      </label>
+    {/if}
     <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
     <button class="btn btn-primary" type="submit">{ORDER.submit[lang]}</button>
   </form>
@@ -55,6 +67,8 @@
   input, select, textarea { font: 400 1rem/1.5 var(--body); color: var(--text); background: var(--ground); border: 1px solid var(--line); border-radius: 8px; padding: 0.75rem 0.9rem; width: 100%; }
   input:focus, select:focus, textarea:focus { border-color: var(--brand); }
   button { justify-self: start; }
+  input[type='file'] { padding: 0.6rem; cursor: pointer; }
+  .again { color: var(--danger); font-weight: 600; }
   .trap { position: absolute; left: -10000px; }
   .notice { padding: 1rem 1.25rem; border-radius: 8px; }
   .bad { background: color-mix(in srgb, var(--danger) 15%, transparent); }

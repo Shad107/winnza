@@ -580,6 +580,8 @@ export interface Offer {
   next?: Text;
   /** Les questions posées avant le paiement (en plus de CLIENT_QUESTIONS). */
   questions?: readonly Question[];
+  /** Les documents utiles à joindre à la commande, dits pour ce forfait. */
+  documents?: Text;
 }
 
 export const OFFERS = [
@@ -619,6 +621,7 @@ export const OFFERS = [
       },
       { id: 'concern', label: { en: 'What worries you most', fr: 'Ce qui vous inquiète le plus' }, kind: QUESTION_KIND.text, optional: true },
     ],
+    documents: { en: 'Previous audit reports, Search Console exports, error screenshots.', fr: 'Rapports d’audit précédents, exports de la Search Console, captures d’erreurs.' },
   },
   {
     id: OFFER.care,
@@ -654,6 +657,7 @@ export const OFFERS = [
       },
       { id: 'site', label: { en: 'Current website address', fr: 'Adresse du site actuel' }, kind: QUESTION_KIND.line, optional: true },
     ],
+    documents: { en: 'An archive of the current site if you have one, or the list of pages. Never a password here.', fr: 'Une archive du site actuel si vous l’avez, ou la liste des pages. Jamais de mot de passe ici.' },
   },
   {
     id: OFFER.site,
@@ -709,6 +713,7 @@ export const OFFERS = [
         hint: { en: 'Home Assistant, a phone app, a schedule...', fr: 'Home Assistant, une application, une programmation...' },
       },
     ],
+    documents: { en: 'Photos of the remote, its label, the manual or the inside of the case.', fr: 'Photos de la télécommande, de son étiquette, de la notice ou de l’intérieur du boîtier.' },
   },
   {
     id: OFFER.board,
@@ -753,6 +758,7 @@ export const OFFERS = [
         ],
       },
     ],
+    documents: { en: 'Requirements, technical file, schematics, drawings, photos of a prototype, KiCad files as an archive.', fr: 'Cahier des charges, dossier technique, schémas, plans, photos d’un prototype, fichiers KiCad en archive.' },
   },
 ] as const satisfies readonly Offer[];
 
@@ -943,7 +949,13 @@ export const CLIENT_QUESTIONS: readonly Question[] = [
 ];
 
 /** Toutes les questions d'un forfait, communes d'abord. */
-export const questionsOf = (offer: Offer): readonly Question[] => [...CLIENT_QUESTIONS, ...(offer.questions ?? [])];
+/** La question libre, posée à la fin de chaque commande : ce que les questions n'ont pas prévu. */
+export const FREE_QUESTION: Question = {
+  id: 'more', label: { en: 'Anything else I should know?', fr: 'Autre chose à préciser ?' }, kind: QUESTION_KIND.text, optional: true,
+  hint: { en: 'Context, constraints, useful links...', fr: 'Contexte, contraintes, liens utiles...' },
+};
+
+export const questionsOf = (offer: Offer): readonly Question[] => [...CLIENT_QUESTIONS, ...(offer.questions ?? []), FREE_QUESTION];
 
 export const ORDER = {
   title: { en: 'Order', fr: 'Commander' },
@@ -958,6 +970,20 @@ export const ORDER = {
   failed: {
     en: 'Your answers could not be sent. Please try again in a moment, or email me.',
     fr: 'Vos réponses n’ont pas pu partir. Réessayez dans un instant, ou écrivez-moi.',
+  },
+  documents: { en: 'Documents', fr: 'Documents' },
+  /** Les limites, écrites depuis les règles du connecteur : au plus `n` fichiers, `each` Mo chacun, `total` Mo en tout. */
+  limits: {
+    en: (n: number, each: number, total: number) => `Up to ${n} files, ${each} MB each, ${total} MB in total. PDF, images, office documents, zip archives.`,
+    fr: (n: number, each: number, total: number) => `Jusqu’à ${n} fichiers, ${each} Mo chacun, ${total} Mo en tout. PDF, images, documents bureautiques, archives zip.`,
+  },
+  filesRefused: {
+    en: 'A document was refused: too many files, too heavy, or a file type I do not accept.',
+    fr: 'Un document a été refusé : trop de fichiers, trop lourds, ou un type de fichier que je n’accepte pas.',
+  },
+  filesAgain: {
+    en: 'Your browser does not keep attached files: please add them again.',
+    fr: 'Votre navigateur ne garde pas les fichiers joints : ajoutez-les à nouveau.',
   },
 } as const;
 
