@@ -1,6 +1,6 @@
 <script lang="ts">
   import { href } from '#lib/i18n.ts';
-  import { ACRONYM, PATH, PRINCIPLES, SERVICES, SITE, STEPS, UI, WORK } from '#lib/content.ts';
+  import { ACRONYM, DOMAIN_LABEL, DOMAIN_LEAD, DOMAINS, PATH, PRINCIPLES, SERVICES, SITE, STEPS, UI, WORK, servicesOf, workOf } from '#lib/content.ts';
   import { organization } from '#lib/seo.ts';
   import Seo from '#lib/components/Seo.svelte';
   import Icon from '#lib/components/Icon.svelte';
@@ -50,14 +50,25 @@
     <h2>{UI.servicesTitle[lang]}</h2>
     <p>{UI.servicesLead[lang]}</p>
   </div>
-  <div class="services">
-    {#each SERVICES as s (s.id)}
-      <article class="service">
-        <span class="icon"><Icon name={s.icon} size={28} /></span>
-        <h3><a href={href(lang, `${PATH.services}/${s.id}`)}>{s.title[lang]}</a></h3>
-        <p>{s.short[lang]}</p>
-        <span class="more">{UI.learnMore[lang]} <Icon name="arrow" size={18} /></span>
-      </article>
+  <div class="families">
+    {#each DOMAINS as d (d)}
+      <div class="family">
+        <div class="fhead">
+          <p class="eyebrow">{DOMAIN_LABEL[d][lang]}</p>
+          <p class="flead">{DOMAIN_LEAD[d][lang]}</p>
+        </div>
+        {#each servicesOf(d) as s (s.id)}
+          <article class="service">
+            <span class="icon"><Icon name={s.icon} size={26} /></span>
+            <div>
+              <h3><a href={href(lang, `${PATH.services}/${s.id}`)}>{s.title[lang]}</a></h3>
+              <p>{s.short[lang]}</p>
+            </div>
+            <span class="more"><Icon name="arrow" size={18} /></span>
+          </article>
+        {/each}
+        <a class="fwork" href={href(lang, `${PATH.work}#${d}`)}>{UI.domainWork[d][lang]} ({workOf(d).length}) <Icon name="arrow" size={16} /></a>
+      </div>
     {/each}
   </div>
 </section>
@@ -107,7 +118,7 @@
   .lead { color: var(--on-ink-muted); font-size: 1.15rem; max-width: 52ch; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 0.4rem; }
   .acronym { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-top: 1rem; font: 500 0.85rem/1 var(--mono); color: var(--on-ink-muted); }
-  .acronym b { color: var(--coral); font-weight: 600; }
+  .acronym b { color: var(--accent); font-weight: 600; }
 
   .visual { position: relative; min-height: 26rem; }
   .shot { position: absolute; margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid rgb(255 255 255 / 0.14); box-shadow: 0 30px 60px rgb(0 0 0 / 0.45); }
@@ -123,15 +134,19 @@
   .strip .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; padding-block: 1.6rem; }
   .strip ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem 1.75rem; color: var(--muted); font-weight: 700; font-size: 0.95rem; }
 
-  .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-  .service { position: relative; display: flex; flex-direction: column; gap: 0.9rem; padding: 2rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color 0.2s, transform 0.2s; }
-  .service:hover { border-color: var(--brand); transform: translateY(-3px); }
-  .icon { display: inline-grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 12px; background: var(--brand-soft); color: var(--brand); }
-  .service h3 { font-size: 1.3rem; }
+  .families { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .family { display: flex; flex-direction: column; gap: 1rem; padding: 1.75rem; border-radius: calc(var(--radius) + 6px); background: var(--surface); border: 1px solid var(--line); }
+  .fhead { display: grid; gap: 0.5rem; padding-bottom: 0.5rem; }
+  .flead { color: var(--muted); }
+  .service { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; padding: 1.1rem 1.2rem; background: var(--ground); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color 0.2s, transform 0.2s; }
+  .service:hover { border-color: var(--brand); transform: translateY(-2px); }
+  .icon { display: inline-grid; place-items: center; width: 3rem; height: 3rem; border-radius: 12px; background: var(--brand-soft); color: var(--brand); }
+  .service h3 { font-size: 1.15rem; margin-bottom: 0.25rem; }
   .service h3 a { text-decoration: none; }
   .service h3 a::after { content: ''; position: absolute; inset: 0; }
-  .service p { color: var(--muted); }
-  .more { margin-top: auto; display: inline-flex; align-items: center; gap: 0.4rem; color: var(--brand); font-weight: 700; font-size: 0.95rem; }
+  .service p { color: var(--muted); font-size: 0.97rem; }
+  .more { color: var(--brand); }
+  .fwork { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.4rem; margin-top: auto; padding-top: 0.25rem; color: var(--brand); font-weight: 700; font-size: 0.95rem; text-decoration: none; }
 
   .alt { background: var(--surface); border-block: 1px solid var(--line); }
   .work { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
@@ -143,14 +158,14 @@
   .steps-title { font-size: 1.5rem; margin: 4rem 0 1.75rem; }
   .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; counter-reset: s; }
   .steps li { padding: 1.5rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); display: grid; gap: 0.5rem; align-content: start; }
-  .n { font: 600 0.85rem/1 var(--mono); color: var(--coral); }
+  .n { font: 600 0.85rem/1 var(--mono); color: var(--accent); }
   .steps h4 { font-size: 1.1rem; }
   .steps p { color: var(--muted); font-size: 0.98rem; }
 
   @media (max-width: 960px) {
     .grid { grid-template-columns: 1fr; }
     .visual { min-height: 20rem; }
-    .services, .work { grid-template-columns: 1fr; }
+    .families, .work { grid-template-columns: 1fr; }
     .principles, .steps { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 560px) { .principles, .steps { grid-template-columns: 1fr; } .visual { min-height: 15rem; } }

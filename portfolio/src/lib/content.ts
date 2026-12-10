@@ -51,6 +51,28 @@ export const PATH = {
 
 /* ------------------------------------------------------------------ services */
 
+/** Les deux familles d'activité : le logiciel (sites, applications) et le matériel (cartes, firmware). */
+export const DOMAIN = { software: 'software', hardware: 'hardware' } as const;
+export type Domain = (typeof DOMAIN)[keyof typeof DOMAIN];
+export const DOMAINS = [DOMAIN.software, DOMAIN.hardware] as const satisfies readonly Domain[];
+
+export const DOMAIN_LABEL = {
+  software: { en: 'Software', fr: 'Logiciel' },
+  hardware: { en: 'Hardware', fr: 'Matériel' },
+} as const satisfies Record<Domain, Text>;
+
+/** Ce que chaque famille regroupe, en une phrase. */
+export const DOMAIN_LEAD = {
+  software: {
+    en: 'Websites, online shops and web applications, built and run in production.',
+    fr: 'Sites, boutiques en ligne et applications web, construits et exploités en production.',
+  },
+  hardware: {
+    en: 'Circuit boards, radio and the firmware that runs on them.',
+    fr: 'Cartes électroniques, radio et le firmware qui tourne dessus.',
+  },
+} as const satisfies Record<Domain, Text>;
+
 export const SERVICE = { web: 'web-development', electronics: 'electronics-design', firmware: 'firmware-iot' } as const;
 export type ServiceId = (typeof SERVICE)[keyof typeof SERVICE];
 
@@ -59,6 +81,7 @@ export type IconId = (typeof ICON)[keyof typeof ICON];
 
 export interface Service {
   id: ServiceId;
+  domain: Domain;
   icon: IconId;
   title: Text;
   short: Text;
@@ -71,6 +94,7 @@ export interface Service {
 export const SERVICES = [
   {
     id: SERVICE.web,
+    domain: DOMAIN.software,
     icon: ICON.web,
     title: { en: 'Websites and online shops', fr: 'Sites web et boutiques' },
     short: {
@@ -93,6 +117,7 @@ export const SERVICES = [
   },
   {
     id: SERVICE.electronics,
+    domain: DOMAIN.hardware,
     icon: ICON.board,
     title: { en: 'Electronics design', fr: 'Conception électronique' },
     short: {
@@ -115,6 +140,7 @@ export const SERVICES = [
   },
   {
     id: SERVICE.firmware,
+    domain: DOMAIN.hardware,
     icon: ICON.chip,
     title: { en: 'Firmware and IoT', fr: 'Firmware et objets connectés' },
     short: {
@@ -148,6 +174,14 @@ export const KIND_LABEL = {
   website: { en: 'Website', fr: 'Site web' },
   software: { en: 'Software', fr: 'Logiciel' },
 } as const satisfies Record<Kind, Text>;
+
+/** La famille d'une réalisation se déduit de sa nature : une seule déclaration. */
+export const KIND_DOMAIN = {
+  board: DOMAIN.hardware,
+  firmware: DOMAIN.hardware,
+  website: DOMAIN.software,
+  software: DOMAIN.software,
+} as const satisfies Record<Kind, Domain>;
 
 /** Cadrage d'une image : centrée (photo) ou calée en haut (capture d'écran). */
 export const FIT = { cover: 'cover', top: 'top' } as const;
@@ -526,8 +560,8 @@ export const UI = {
   },
   servicesTitle: { en: 'What I do', fr: 'Ce que je fais' },
   servicesLead: {
-    en: 'Three crafts that usually live in three companies, here in one place.',
-    fr: 'Trois métiers qu’on trouve d’habitude dans trois entreprises, ici au même endroit.',
+    en: 'Two families of work: software for the web, hardware for the devices.',
+    fr: 'Deux familles de prestations : le logiciel pour le web, le matériel pour les appareils.',
   },
   learnMore: { en: 'Learn more', fr: 'En savoir plus' },
   featuredTitle: { en: 'Selected work', fr: 'Réalisations' },
@@ -536,6 +570,10 @@ export const UI = {
     fr: 'Des projets en production, pour des clients et pour moi. Chacun se vérifie en ligne.',
   },
   allWork: { en: 'All projects', fr: 'Toutes les réalisations' },
+  domainWork: {
+    software: { en: 'Software projects', fr: 'Projets logiciels' },
+    hardware: { en: 'Hardware projects', fr: 'Projets matériels' },
+  },
   readCase: { en: 'Read the case study', fr: 'Lire l’étude de cas' },
   principlesTitle: { en: 'How I work', fr: 'Comment je travaille' },
   stepsTitle: { en: 'From first call to launch', fr: 'Du premier échange à la mise en ligne' },
@@ -577,3 +615,8 @@ export const LEGAL = {
     },
   ],
 } as const;
+
+/** Les services d'une famille, dans l'ordre déclaré. */
+export const servicesOf = (domain: Domain) => SERVICES.filter((s) => s.domain === domain);
+/** Les réalisations d'une famille, dans l'ordre déclaré. */
+export const workOf = (domain: Domain, list: readonly Work[] = WORK) => list.filter((w) => KIND_DOMAIN[w.kind] === domain);
