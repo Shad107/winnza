@@ -262,7 +262,7 @@ export const WORK = [
       { en: 'Open source, MIT licence', fr: 'Open source, licence MIT' },
     ],
     stack: ['ESP32', 'CC1101', 'C++', 'MQTT', 'Home Assistant'],
-    image: { src: '/work/openprofalux.webp', alt: { en: 'The OpenProfalux box on a table, sending to the roller shutters', fr: 'Le boîtier OpenProfalux posé sur une table, qui émet vers les volets roulants' } },
+    image: { src: '/work/openprofalux.webp', alt: { en: 'The OpenProfalux box on a bedroom windowsill at dusk', fr: 'Le boîtier OpenProfalux sur l’appui de fenêtre d’une chambre, à la tombée du jour' } },
     links: [{ label: SEE_REPO, href: 'https://github.com/Isno-Open/OpenProfalux' }],
   },
   {
