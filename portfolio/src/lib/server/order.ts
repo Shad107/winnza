@@ -13,6 +13,7 @@
 import type { Lang } from '../i18n.ts';
 import { QUESTION_KIND, questionsOf, type Offer, type Question } from '../content.ts';
 import { EMAIL } from './contact.ts';
+import { clamdVersion, SCAN, scanFile, type ScanVerdict } from './clamd.ts';
 
 /** Longueur maximale d'une réponse, selon la forme de la question. */
 const MAX_LENGTH = { [QUESTION_KIND.line]: 200, [QUESTION_KIND.text]: 2000, [QUESTION_KIND.choice]: 40 } as const;
@@ -109,8 +110,10 @@ const shown = (q: Question, v: string): string =>
 
 /** Ce qui part au connecteur d'isno.fr : chaque réponse avec son libellé et sa valeur lisibles, en
  *  français (c'est Olivier qui les lit), et la langue du client. */
-export const serviceRequest = (offer: Offer, lang: Lang, ref: string, o: OrderInput) => ({
+export const serviceRequest = (offer: Offer, lang: Lang, ref: string, o: OrderInput, scan = '') => ({
   ref,
+  // le moteur et les signatures qui ont analysé les documents (vide sans document), montré dans l'admin
+  scan,
   offer: offer.id,
   offerTitle: offer.title.fr,
   lang,
@@ -122,9 +125,9 @@ export const serviceRequest = (offer: Offer, lang: Lang, ref: string, o: OrderIn
 });
 
 /** L'envoi d'une commande au connecteur, en une forme : la demande en JSON, puis les documents. */
-export const orderForm = (offer: Offer, lang: Lang, ref: string, o: OrderInput): FormData => {
+export const orderForm = (offer: Offer, lang: Lang, ref: string, o: OrderInput, scan = ''): FormData => {
   const fd = new FormData();
-  fd.set('request', JSON.stringify(serviceRequest(offer, lang, ref, o)));
+  fd.set('request', JSON.stringify(serviceRequest(offer, lang, ref, o, scan)));
   for (const f of o.files) fd.append(FILES_FIELD, f, f.name);
   return fd;
 };
@@ -135,16 +138,34 @@ export type SendOutcome = (typeof SEND)[keyof typeof SEND];
 
 /** Transmet la demande et ses documents. Un 400 du connecteur qui porte des documents est un refus de
  *  documents (ses réponses ont déjà passé le même contrôle ici) ; tout le reste est un échec. */
-export const sendOrder = async (offer: Offer, lang: Lang, ref: string, o: OrderInput): Promise<SendOutcome> => {
+export const sendOrder = async (offer: Offer, lang: Lang, ref: string, o: OrderInput, scan = ''): Promise<SendOutcome> => {
   const { SERVICE_REQUEST_URL, SERVICE_REQUEST_SECRET } = process.env;
   if (!SERVICE_REQUEST_URL || !SERVICE_REQUEST_SECRET) return SEND.failed;
   const r = await fetch(SERVICE_REQUEST_URL, {
     method: 'POST',
     headers: { authorization: `Bearer ${SERVICE_REQUEST_SECRET}` },
-    body: orderForm(offer, lang, ref, o),
+    body: orderForm(offer, lang, ref, o, scan),
     signal: AbortSignal.timeout(60_000),
   });
   if (r.ok) return SEND.sent;
   console.error(`commande ${ref} : le connecteur répond ${r.status} ${await r.text().catch(() => '')}`);
   return r.status === 400 && o.files.length > 0 ? SEND.filesRefused : SEND.failed;
+};
+
+/** Ce que l'antivirus dit des documents d'une commande. */
+export interface FilesScan { verdict: ScanVerdict; engine: string }
+
+/** Analyse chaque document par clamd. Le premier refus l'emporte ; un clamd en panne refuse aussi
+ *  (`unavailable`) : un document non analysé ne part jamais. Sans document, rien à analyser. */
+export const scanOrderFiles = async (files: readonly File[], ref: string): Promise<FilesScan> => {
+  if (files.length === 0) return { verdict: SCAN.clean, engine: '' };
+  for (const f of files) {
+    const r = await scanFile(new Uint8Array(await f.arrayBuffer()));
+    if (r.verdict !== SCAN.clean) {
+      console.error(`commande ${ref} : document ${JSON.stringify(f.name)} ${r.verdict} (${r.detail})`);
+      return { verdict: r.verdict, engine: '' };
+    }
+  }
+  // la version se lit APRÈS les analyses : c'est celle qui a jugé (ou presque, à une mise à jour près)
+  return { verdict: SCAN.clean, engine: (await clamdVersion()) ?? 'ClamAV' };
 };

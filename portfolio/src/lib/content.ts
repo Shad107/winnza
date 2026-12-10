@@ -981,6 +981,18 @@ export const ORDER = {
     en: 'A document was refused: too many files, too heavy, or a file type I do not accept.',
     fr: 'Un document a été refusé : trop de fichiers, trop lourds, ou un type de fichier que je n’accepte pas.',
   },
+  filesInfected: {
+    en: 'The antivirus refused one of your documents. Check it, then send the order again.',
+    fr: 'L’antivirus a refusé l’un de vos documents. Vérifiez-le, puis renvoyez la commande.',
+  },
+  scanUnavailable: {
+    en: 'Documents cannot be checked by the antivirus right now. Please try again in a moment, or order without them.',
+    fr: 'Les documents ne peuvent pas être vérifiés par l’antivirus pour l’instant. Réessayez dans un instant, ou commandez sans.',
+  },
+  scanned: {
+    en: 'Every document is checked by an antivirus on arrival.',
+    fr: 'Chaque document est vérifié par un antivirus à son arrivée.',
+  },
   filesAgain: {
     en: 'Your browser does not keep attached files: please add them again.',
     fr: 'Votre navigateur ne garde pas les fichiers joints : ajoutez-les à nouveau.',

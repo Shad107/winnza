@@ -19,6 +19,8 @@
   <form method="POST" enctype="multipart/form-data">
     {#if form?.result === CONTACT_RESULT.invalid}<p class="notice bad" role="alert">{ORDER.invalid[lang]}</p>{/if}
     {#if form?.result === CONTACT_RESULT.filesRefused}<p class="notice bad" role="alert">{ORDER.filesRefused[lang]}</p>{/if}
+    {#if form?.result === CONTACT_RESULT.filesInfected}<p class="notice bad" role="alert">{ORDER.filesInfected[lang]}</p>{/if}
+    {#if form?.result === CONTACT_RESULT.scanUnavailable}<p class="notice bad" role="alert">{ORDER.scanUnavailable[lang]}</p>{/if}
     {#if form?.result === CONTACT_RESULT.failed}<p class="notice bad" role="alert">{ORDER.failed[lang]} <a href="mailto:{SITE.email}">{SITE.email}</a></p>{/if}
     {#each questionsOf(offer) as q (q.id)}
       <label>
@@ -42,7 +44,7 @@
         <span>{ORDER.documents[lang]} <small>{ORDER.optional[lang]}</small></span>
         <input name="files" type="file" multiple accept={rules.extensions.map((e) => `.${e}`).join(',')} />
         {#if 'documents' in offer}<small class="hint">{offer.documents[lang]}</small>{/if}
-        <small class="hint">{ORDER.limits[lang](rules.maxFiles, mb(rules.maxFileBytes), mb(rules.maxTotalBytes))}</small>
+        <small class="hint">{ORDER.limits[lang](rules.maxFiles, mb(rules.maxFileBytes), mb(rules.maxTotalBytes))} {ORDER.scanned[lang]}</small>
         {#if form && 'hadFiles' in form && form.hadFiles}<small class="again" role="alert">{ORDER.filesAgain[lang]}</small>{/if}
       </label>
     {/if}

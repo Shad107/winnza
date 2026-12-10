@@ -2,7 +2,8 @@
 #   docker compose up -d --build
 # .env (jamais commité) : BETA_CODE (coffre « beta.winnza.eu (code d accès) »), et pour le formulaire de contact
 # SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, CONTACT_TO (coffre « Infomaniak - olivier@isno.fr (mail) »),
-# et pour les commandes SERVICE_REQUEST_URL, SERVICE_REQUEST_SECRET (même secret que le connecteur d'isno.fr).
+# et pour les commandes SERVICE_REQUEST_URL, SERVICE_REQUEST_SECRET (même secret que le connecteur d'isno.fr),
+# CLAMD_HOST (winnza-clamav) pour l'analyse des documents joints.
 #
 # BODY_SIZE_LIMIT : un formulaire de commande peut porter des documents. Ce n'est qu'un PLAFOND DE TRANSPORT,
 # plus large que la règle : ce qu'une commande peut joindre, c'est le connecteur d'isno.fr qui le décide et le
@@ -19,7 +20,7 @@ services:
     environment:
       - ORIGIN=https://beta-winnza.isno.fr
       - *body-limit
-    networks: [proxy]
+    networks: [proxy, scan]
 
   # le site public www.winnza.eu : même image, sans porte d'accès (BETA_CODE vide), indexable
   site:
@@ -31,9 +32,26 @@ services:
       - ORIGIN=https://www.winnza.eu
       - BETA_CODE=
       - *body-limit
-    networks: [proxy]
+    networks: [proxy, scan]
+
+  # L'antivirus des documents joints aux commandes. Le site lui passe chaque fichier (port 3310, réseau
+  # docker seulement) et REFUSE la commande si clamd ne répond pas : un document non analysé ne part pas.
+  # freshclam, dans la même image, met les signatures à jour ; la base vit dans le volume.
+  clamav:
+    image: clamav/clamav:1.5.5
+    container_name: winnza-clamav
+    restart: unless-stopped
+    volumes:
+      - clamav-db:/var/lib/clamav
+      - ./clamav/clamd.conf:/etc/clamav/clamd.conf:ro
+    # son propre réseau, partagé avec le site seul : les autres applications du serveur n'y ont pas accès
+    networks: [scan]
+
+volumes:
+  clamav-db:
 
 networks:
   proxy:
     name: coolify
     external: true
+  scan:
