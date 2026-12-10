@@ -86,7 +86,7 @@
   .rate span { font: 600 0.8rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-on-ink); }
   .rate b { font: 700 2.4rem/1 var(--display); }
   .rate .btn { color: var(--on-ink); border-color: rgb(255 255 255 / 0.3); }
-  .vat { color: var(--muted); font-size: 0.9rem; padding-block: 1.5rem 4rem; }
+  .vat { color: var(--muted); font-size: 0.75rem; padding-block: 1.5rem 4rem; }
   @media (max-width: 1000px) { .offers { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 700px) { .offers, .custom { grid-template-columns: 1fr; } }
 </style>

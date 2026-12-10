@@ -960,8 +960,8 @@ export const questionsOf = (offer: Offer): readonly Question[] => [...CLIENT_QUE
 export const ORDER = {
   title: { en: 'Order', fr: 'Commander' },
   lead: {
-    en: 'A few questions so I can start straight away. Payment comes next, on a secure Stripe page.',
-    fr: 'Quelques questions pour démarrer tout de suite. Le paiement vient ensuite, sur une page Stripe sécurisée.',
+    en: 'A few questions so I can start straight away. Payment comes next.',
+    fr: 'Quelques questions pour démarrer tout de suite. Le paiement vient ensuite.',
   },
   submit: { en: 'Continue to payment', fr: 'Continuer vers le paiement' },
   optional: { en: '(optional)', fr: '(facultatif)' },

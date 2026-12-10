@@ -80,6 +80,7 @@
   .name { color: var(--on-ink); font: 700 1.2rem/1.3 var(--display); }
   .price { color: var(--on-ink); font: 700 2rem/1 var(--display); }
   .price span { font-size: 1rem; color: var(--on-ink-muted); }
-  .small { font-size: 0.9rem; }
+  /* la mention du paiement : en tout petit (demande d'Olivier du 2026-12-10) */
+  .small { font-size: 0.75rem; line-height: 1.4; }
   @media (max-width: 860px) { .body { grid-template-columns: 1fr; } }
 </style>
