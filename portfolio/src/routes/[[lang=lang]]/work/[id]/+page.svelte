@@ -13,7 +13,7 @@
   const services = $derived(SERVICES.filter((s) => (w.services as readonly string[]).includes(s.id)));
 </script>
 
-<Seo {lang} title={w.title} description={w.summary[lang]} image={w.image.src}
+<Seo {lang} title={`${w.title}, ${KIND_LABEL[w.kind][lang].toLowerCase()}`} description={w.summary[lang]} image={w.image.src}
   jsonld={[workLd(lang, w), breadcrumbs(lang, [{ name: UI.home[lang], path: PATH.home }, { name: UI.nav.work[lang], path: PATH.work }, { name: w.title, path }])]} />
 <PageHead {lang} eyebrow={KIND_LABEL[w.kind][lang]} title={w.title} lead={w.summary[lang]} trail={[{ label: UI.nav.work[lang], path: PATH.work }]} />
 

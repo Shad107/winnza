@@ -15,12 +15,12 @@ export const SITE = {
   url: 'https://www.winnza.eu',
   area: { en: 'Paris area, France', fr: 'Région parisienne' },
   tagline: {
-    en: 'Websites, circuit boards and firmware, engineered end to end.',
-    fr: 'Sites web, cartes électroniques et firmware, conçus de bout en bout.',
+    en: 'Web development and electronics design studio',
+    fr: 'Création de sites web et de cartes électroniques',
   },
   description: {
-    en: 'Independent engineering studio near Paris: fast websites and online shops, ESP32 and sub-GHz radio circuit boards, firmware and local Home Assistant integrations.',
-    fr: 'Studio d’ingénierie indépendant en région parisienne : sites et boutiques rapides, cartes électroniques ESP32 et radio sub-GHz, firmware et intégrations Home Assistant en local.',
+    en: 'Studio near Paris: fast websites and online shops, ESP32 and sub-GHz radio circuit boards, firmware and local Home Assistant integrations.',
+    fr: 'Studio près de Paris : sites et boutiques rapides, cartes électroniques ESP32 et radio sub-GHz, firmware et intégrations Home Assistant en local.',
   },
 } as const;
 
@@ -245,7 +245,7 @@ export const WORK = [
     featured: true,
     summary: {
       en: 'Open firmware that controls Profalux and Somfy RTS shutters and CAME gates from Home Assistant, locally, after reverse engineering the remotes’ radio protocol.',
-      fr: 'Firmware libre qui pilote les volets Profalux, Somfy RTS et les portails CAME depuis Home Assistant, en local, après rétro-ingénierie du protocole radio des télécommandes.',
+      fr: 'Firmware libre qui pilote volets Profalux, Somfy RTS et portails CAME depuis Home Assistant, en local, grâce à la rétro-ingénierie de leur radio.',
     },
     context: {
       en: 'Profalux shutters could only be automated through the vendor’s own hub. Owners wanted them in Home Assistant, without a cloud account.',
@@ -558,8 +558,8 @@ export const UI = {
   },
   servicesTitle: { en: 'What I do', fr: 'Ce que je fais' },
   servicesLead: {
-    en: 'Two families of work: software for the web, hardware for the devices.',
-    fr: 'Deux familles de prestations : le logiciel pour le web, le matériel pour les appareils.',
+    en: 'Two families of work: software (websites, online shops, web apps) and hardware (circuit boards, sub-GHz radio, ESP32 firmware).',
+    fr: 'Deux familles de prestations : le logiciel (sites, boutiques, applications web) et le matériel (cartes électroniques, radio sub-GHz, firmware ESP32).',
   },
   learnMore: { en: 'Learn more', fr: 'En savoir plus' },
   featuredTitle: { en: 'Selected work', fr: 'Réalisations' },
@@ -575,6 +575,10 @@ export const UI = {
   readCase: { en: 'Read the case study', fr: 'Lire l’étude de cas' },
   principlesTitle: { en: 'How I work', fr: 'Comment je travaille' },
   stepsTitle: { en: 'From first call to launch', fr: 'Du premier échange à la mise en ligne' },
+  approachLead: {
+    en: 'How a project runs, from scoping to production: fixed steps, sources handed over, decisions backed by measurements.',
+    fr: 'Comment se déroule un projet, du cadrage à l’exploitation : des étapes fixes, les sources remises, des choix appuyés sur des mesures.',
+  },
   stackTitle: { en: 'Tools I work with', fr: 'Les outils que j’utilise' },
   ctaBandTitle: { en: 'Have a project in mind?', fr: 'Un projet en tête ?' },
   ctaBandBody: {

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from '$app/forms';
   import { CONTACT, PATH, PROJECT_TYPE, PROJECT_TYPE_LABEL, SITE, UI } from '#lib/content.ts';
   import { CONTACT_RESULT } from '#lib/contact-result.ts';
   import { breadcrumbs } from '#lib/seo.ts';
@@ -18,7 +17,7 @@
   {#if form?.result === CONTACT_RESULT.sent}
     <p class="notice ok" role="status">{CONTACT.sent[lang]}</p>
   {:else}
-    <form method="POST" use:enhance>
+    <form method="POST">
       {#if form?.result === CONTACT_RESULT.invalid}<p class="notice bad" role="alert">{CONTACT.invalid[lang]}</p>{/if}
       {#if form?.result === CONTACT_RESULT.failed}<p class="notice bad" role="alert">{CONTACT.failed[lang]} <a href="mailto:{SITE.email}">{SITE.email}</a></p>{/if}
       <div class="row">

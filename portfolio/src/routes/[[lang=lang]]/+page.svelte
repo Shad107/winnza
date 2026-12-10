@@ -118,7 +118,7 @@
   .lead { color: var(--on-ink-muted); font-size: 1.15rem; max-width: 52ch; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 0.4rem; }
   .acronym { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-top: 1rem; font: 500 0.85rem/1 var(--mono); color: var(--on-ink-muted); }
-  .acronym b { color: var(--accent); font-weight: 600; }
+  .acronym b { color: var(--accent-on-ink); font-weight: 600; }
 
   .visual { position: relative; min-height: 26rem; }
   .shot { position: absolute; margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid rgb(255 255 255 / 0.14); box-shadow: 0 30px 60px rgb(0 0 0 / 0.45); }

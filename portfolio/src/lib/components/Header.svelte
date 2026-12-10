@@ -15,12 +15,9 @@
     { path: PATH.about, label: UI.nav.about },
   ] as const;
   const current = $derived(stripLang(page.url.pathname));
-  let scrolled = $state(false);
 </script>
 
-<svelte:window onscroll={() => (scrolled = window.scrollY > 8)} />
-
-<header class="bar" class:scrolled>
+<header class="bar">
   <div class="wrap row">
     <a class="home" href={href(lang, PATH.home)} aria-label="Winnza, {UI.home[lang]}"><Logo /></a>
     <nav aria-label={UI.menu[lang]}>
@@ -80,7 +77,11 @@
 
 <style>
   .bar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--ink) 94%, transparent); color: var(--on-ink); backdrop-filter: blur(12px); border-bottom: 1px solid rgb(255 255 255 / 0.07); transition: box-shadow 0.2s; }
-  .bar.scrolled { box-shadow: 0 10px 30px rgb(0 0 0 / 0.28); }
+  /* L'ombre vient avec le défilement, sans JavaScript : animation pilotée par le défilement. */
+  @supports (animation-timeline: scroll()) {
+    .bar { animation: lift linear both; animation-timeline: scroll(); animation-range: 0 80px; }
+  }
+  @keyframes lift { from { box-shadow: none; } to { box-shadow: 0 10px 30px rgb(0 0 0 / 0.28); } }
   .row { display: flex; align-items: center; gap: 2.5rem; height: 4.75rem; }
   .home { text-decoration: none; color: var(--on-ink); flex: none; }
   nav { flex: 1; align-self: stretch; }
@@ -88,7 +89,7 @@
   .top > li { position: relative; height: 100%; display: flex; align-items: center; }
   .top > li > a { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.85rem; border-radius: 8px; text-decoration: none; color: var(--on-ink-muted); font-weight: 600; font-size: 0.95rem; transition: color 0.15s, background 0.15s; }
   .top > li > a:hover, .menu:focus-within > a, .menu:hover > a { color: var(--on-ink); background: rgb(255 255 255 / 0.06); }
-  .top > li > a[aria-current='page'] { color: var(--on-ink); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 8px 8px 0 0; }
+  .top > li > a[aria-current='page'] { color: var(--on-ink); box-shadow: inset 0 -2px 0 var(--accent-on-ink); border-radius: 8px 8px 0 0; }
   .trigger svg { transition: transform 0.2s; opacity: 0.7; }
   .menu:hover .trigger svg, .menu:focus-within .trigger svg { transform: rotate(180deg); }
 

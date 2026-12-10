@@ -15,7 +15,9 @@
   --brand: #4353ff;
   --brand-strong: #2f3bdb;
   --brand-soft: #eef0ff;
-  --accent: #0a8fd6;
+  --accent: #0371b2;
+  /* L'accent posé sur l'encre (en-tête, bandeau d'accueil), identique dans les deux thèmes. */
+  --accent-on-ink: #4fd2ff;
   --danger: #e5484d;
   --display: 'Sora Variable', 'Segoe UI', system-ui, sans-serif;
   --body: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;

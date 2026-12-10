@@ -8,7 +8,7 @@
   const lang = $derived(data.lang);
 </script>
 
-<Seo {lang} title={UI.nav.approach[lang]} description={STEPS.map((s) => s.title[lang]).join(', ')}
+<Seo {lang} title={UI.nav.approach[lang]} description={UI.approachLead[lang]}
   jsonld={[breadcrumbs(lang, [{ name: UI.home[lang], path: PATH.home }, { name: UI.nav.approach[lang], path: PATH.approach }])]} />
 <PageHead {lang} title={UI.principlesTitle[lang]} lead={UI.stepsTitle[lang]} />
 
