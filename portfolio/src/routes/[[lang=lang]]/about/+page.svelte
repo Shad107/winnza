@@ -9,7 +9,7 @@
   const lang = $derived(data.lang);
 </script>
 
-<Seo {lang} title={ABOUT.title[lang]} description={ABOUT.lead[lang]}
+<Seo {lang} title={UI.seoTitles.about[lang]} description={ABOUT.lead[lang]}
   jsonld={[organization(lang), breadcrumbs(lang, [{ name: UI.home[lang], path: PATH.home }, { name: ABOUT.title[lang], path: PATH.about }])]} />
 <PageHead {lang} title={ABOUT.title[lang]} lead={ABOUT.lead[lang]} />
 

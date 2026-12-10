@@ -136,7 +136,7 @@ export const SERVICES = [
       { en: 'Small batch production and enclosure', fr: 'Petite série et boîtier' },
     ],
     stack: ['KiCad', 'ESP32-S3', 'CC1101', 'JLCPCB', 'tinySA'],
-    seoTitle: { en: 'ESP32 and sub-GHz radio circuit board design', fr: 'Conception de cartes électroniques ESP32 et radio sub-GHz' },
+    seoTitle: { en: 'ESP32 and sub-GHz radio circuit board design', fr: 'Conception de cartes ESP32 et radio sub-GHz' },
   },
   {
     id: SERVICE.firmware,
@@ -575,6 +575,12 @@ export const UI = {
   readCase: { en: 'Read the case study', fr: 'Lire l’étude de cas' },
   principlesTitle: { en: 'How I work', fr: 'Comment je travaille' },
   stepsTitle: { en: 'From first call to launch', fr: 'Du premier échange à la mise en ligne' },
+  /** Les titres de page pour les moteurs de recherche, plus parlants que l'entrée du menu. */
+  seoTitles: {
+    services: { en: 'Software and hardware services', fr: 'Prestations logiciel et matériel' },
+    approach: { en: 'How I run a project, step by step', fr: 'Méthode : comment se déroule un projet' },
+    about: { en: 'Olivier Delafosse, independent engineer', fr: 'Olivier Delafosse, ingénieur indépendant' },
+  },
   approachLead: {
     en: 'How a project runs, from scoping to production: fixed steps, sources handed over, decisions backed by measurements.',
     fr: 'Comment se déroule un projet, du cadrage à l’exploitation : des étapes fixes, les sources remises, des choix appuyés sur des mesures.',
