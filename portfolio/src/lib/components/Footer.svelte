@@ -1,6 +1,6 @@
 <script lang="ts">
   import { href, type Lang } from '../i18n.ts';
-  import { PATH, SERVICES, SITE, UI, WORK } from '../content.ts';
+  import { PATH, PRICING, SERVICES, SITE, UI, WORK } from '../content.ts';
   import Logo from './Logo.svelte';
   let { lang }: { lang: Lang } = $props();
   const year = new Date().getFullYear();
@@ -35,6 +35,7 @@
   <div class="wrap legal">
     <span>© {year} {SITE.owner}. {UI.rights[lang]}</span>
     <a href={href(lang, PATH.legal)}>{UI.legal[lang]}</a>
+    <a href={href(lang, PATH.terms)}>{PRICING.terms[lang]}</a>
   </div>
 </footer>
 

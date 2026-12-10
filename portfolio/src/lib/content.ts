@@ -48,7 +48,12 @@ export const PATH = {
   pricing: '/pricing',
   contact: '/contact',
   legal: '/legal',
+  terms: '/terms',
 } as const;
+
+/** Pages hors plan du site et hors index : la page de retour après paiement n'a rien à faire dans
+ *  les résultats de recherche. */
+export const PRIVATE_PATH = { thanks: '/thanks' } as const;
 
 /* ------------------------------------------------------------------ services */
 
@@ -550,6 +555,11 @@ export interface Offer {
   includes: readonly Text[];
   delay: Text;
   note?: Text;
+  /** Lien de paiement Stripe (compte ISNO, même entreprise), un par langue. Absent : le forfait se
+   *  demande par le formulaire (un site vitrine se chiffre après un échange). */
+  checkout?: Text;
+  /** Ce qui suit le paiement, dit sur la page merci. */
+  next?: Text;
 }
 
 export const OFFERS = [
@@ -571,6 +581,11 @@ export const OFFERS = [
       { en: 'Prioritised list of fixes and a 30-minute call', fr: 'Liste des corrections par priorité et 30 minutes d’échange' },
     ],
     delay: { en: 'Report within 5 working days, up to 50 pages', fr: 'Rapport sous 5 jours ouvrés, jusqu’à 50 pages' },
+    checkout: { en: 'https://buy.stripe.com/fZu6oHcia4MA7749zs8Zq0f', fr: 'https://buy.stripe.com/5kQ28r2HAdj63UScLE8Zq0e' },
+    next: {
+      en: 'I will write within two working days to ask for the site address and, if you have one, Search Console access.',
+      fr: 'Je vous écris sous deux jours ouvrés pour l’adresse du site et, si vous l’avez, un accès à la Search Console.',
+    },
   },
   {
     id: OFFER.care,
@@ -589,6 +604,11 @@ export const OFFERS = [
       { en: '30 minutes of changes each month', fr: '30 minutes de modifications chaque mois' },
     ],
     delay: { en: '12-month minimum, then cancel any month', fr: 'Engagement 12 mois, puis résiliable chaque mois' },
+    checkout: { en: 'https://buy.stripe.com/00wfZh6XQ1Aocro7rk8Zq0l', fr: 'https://buy.stripe.com/4gM00jgyq1Ao3US5jc8Zq0k' },
+    next: {
+      en: 'I will write within two working days to arrange putting your site online or moving it over.',
+      fr: 'Je vous écris sous deux jours ouvrés pour organiser la mise en ligne ou le transfert de votre site.',
+    },
   },
   {
     id: OFFER.site,
@@ -628,6 +648,11 @@ export const OFFERS = [
     ],
     delay: { en: 'About 2 weeks after receiving the remote', fr: 'Environ 2 semaines après réception de la télécommande' },
     note: { en: 'Deducted from the build if you order it', fr: 'Déduite de la réalisation si vous la commandez' },
+    checkout: { en: 'https://buy.stripe.com/28E9ATdme3Iw9fccLE8Zq0h', fr: 'https://buy.stripe.com/cNiaEX1Dw1AoezwcLE8Zq0g' },
+    next: {
+      en: 'I will write within two working days with the address to send the remote or the device to.',
+      fr: 'Je vous écris sous deux jours ouvrés avec l’adresse où envoyer la télécommande ou l’appareil.',
+    },
   },
   {
     id: OFFER.board,
@@ -647,6 +672,11 @@ export const OFFERS = [
     ],
     delay: { en: 'About 2 weeks', fr: 'Environ 2 semaines' },
     note: { en: 'Deducted from the design if you order it', fr: 'Déduite de la conception si vous la commandez' },
+    checkout: { en: 'https://buy.stripe.com/aFacN52HA4MAgHE5jc8Zq0j', fr: 'https://buy.stripe.com/4gMbJ1eqi2Es6305jc8Zq0i' },
+    next: {
+      en: 'I will write within two working days to set up a first conversation about what you need.',
+      fr: 'Je vous écris sous deux jours ouvrés pour un premier échange sur votre besoin.',
+    },
   },
 ] as const satisfies readonly Offer[];
 
@@ -663,10 +693,14 @@ export const PRICING = {
   per: { once: { en: '', fr: '' }, monthly: { en: '/ month', fr: '/ mois' }, deposit: { en: '', fr: '' } },
   paid: {
     once: { en: 'Paid when ordered', fr: 'Réglé à la commande' },
-    monthly: { en: 'Billed monthly', fr: 'Facturé chaque mois' },
+    monthly: { en: 'First year paid when ordered, then monthly', fr: 'Première année réglée à la commande, puis au mois' },
     deposit: { en: '30% deposit, balance on delivery', fr: 'Acompte de 30 %, solde à la livraison' },
   },
-  order: { en: 'Request this offer', fr: 'Demander ce forfait' },
+  order: { en: 'Order', fr: 'Commander' },
+  request: { en: 'Request this offer', fr: 'Demander ce forfait' },
+  ask: { en: 'Ask a question first', fr: 'Poser une question avant' },
+  secure: { en: 'Secure card payment with Stripe.', fr: 'Paiement par carte sécurisé par Stripe.' },
+  terms: { en: 'Terms of service', fr: 'Conditions de prestations' },
   customTitle: { en: 'Everything else, on quote', fr: 'Le reste, sur devis' },
   custom: {
     en: 'Full board design, custom firmware, online shops, integrations: quoted per project, on the basis of a day rate.',
@@ -790,8 +824,125 @@ export const LEGAL = {
       en: 'Privacy: this site sets no tracking cookie and loads no third-party service. Messages sent through the contact form are only used to reply to you.',
       fr: 'Données personnelles : ce site ne dépose aucun cookie de suivi et ne charge aucun service tiers. Les messages du formulaire de contact servent uniquement à vous répondre.',
     },
+    {
+      en: 'Payments: online orders are paid on a Stripe page; card details are handled by Stripe and never reach this site.',
+      fr: 'Paiements : les commandes en ligne se règlent sur une page Stripe ; les données de carte sont traitées par Stripe et ne passent jamais par ce site.',
+    },
   ],
 } as const;
+
+/* ------------------------------------------------------------------ après paiement */
+
+export const THANKS = {
+  title: { en: 'Thank you, your order is confirmed', fr: 'Merci, votre commande est confirmée' },
+  invoice: {
+    en: 'Your invoice is on its way by email, in a few minutes.',
+    fr: 'Votre facture arrive par e-mail dans quelques minutes.',
+  },
+  fallback: {
+    en: 'I will write within two working days to get started.',
+    fr: 'Je vous écris sous deux jours ouvrés pour démarrer.',
+  },
+  back: { en: 'Back to home', fr: 'Retour à l’accueil' },
+} as const;
+
+/* ------------------------------------------------------------------ conditions de prestations */
+
+/** Conditions générales de prestations, relues et validées par Olivier le 2026-12-10. */
+export const TERMS: { title: Text; lead: Text; sections: readonly { title: Text; body: readonly Text[] }[] } = {
+  title: { en: 'Terms of service', fr: 'Conditions de prestations' },
+  lead: {
+    en: 'Terms for the work sold on this site, version of 10 December 2026.',
+    fr: 'Conditions des prestations vendues sur ce site, version du 10 décembre 2026.',
+  },
+  sections: [
+    {
+      title: { en: 'Provider', fr: 'Prestataire' },
+      body: [{
+        en: 'Olivier Delafosse, sole trader (entrepreneur individuel, micro-enterprise), trading as Winnza and ISNO, SIREN 538 125 550, RCS Meaux, France. Contact: olivier@isno.fr. VAT not applicable, article 293 B of the French tax code.',
+        fr: 'Olivier Delafosse, entrepreneur individuel (micro-entreprise), exerçant sous les noms Winnza et ISNO, SIREN 538 125 550, RCS de Meaux. Contact : olivier@isno.fr. TVA non applicable, article 293 B du CGI.',
+      }],
+    },
+    {
+      title: { en: 'Scope', fr: 'Objet' },
+      body: [{
+        en: 'These terms apply to the work sold on www.winnza.eu: the fixed-price offers of the Pricing page and work quoted on request. An accepted quote prevails over them where it differs.',
+        fr: 'Les présentes conditions s’appliquent aux prestations vendues sur www.winnza.eu : les forfaits de la page Tarifs et les prestations chiffrées sur devis. Un devis accepté prime sur elles s’il en diffère.',
+      }],
+    },
+    {
+      title: { en: 'Ordering and payment', fr: 'Commande et paiement' },
+      body: [
+        { en: 'Audit and feasibility studies: paid in full when ordered, online (Stripe).', fr: 'Audit et études de faisabilité : payés en totalité à la commande, en ligne (Stripe).' },
+        {
+          en: 'Hosting and care: the first year (12 months) is paid when ordered. At its end, the contract renews tacitly from month to month, at the monthly price shown, and can be cancelled at any time, effective at the end of the current month. A consumer client is told by email, no earlier than three months and no later than one month before the end of the first year, that they may choose not to renew (article L215-1 of the French consumer code).',
+          fr: 'Hébergement et suivi : la première année (12 mois) est payée à la commande. À son terme, le contrat est reconduit tacitement de mois en mois, au prix mensuel affiché, et résiliable à tout moment avec effet à la fin du mois en cours. Le client particulier est prévenu par courriel, au plus tôt trois mois et au plus tard un mois avant la fin de la première année, de sa faculté de ne pas reconduire le contrat (article L215-1 du Code de la consommation).',
+        },
+        { en: 'Showcase site and quoted work: 30% deposit when ordered, balance on delivery.', fr: 'Site vitrine et prestations sur devis : acompte de 30 % à la commande, solde à la livraison.' },
+        { en: 'An invoice is sent by email after each payment.', fr: 'Une facture est envoyée par courriel après chaque paiement.' },
+      ],
+    },
+    {
+      title: { en: 'Delivery of the work', fr: 'Exécution' },
+      body: [
+        {
+          en: 'Work starts once what it needs has been received: access to the site for an audit, the remote or device for a study, the content for a site. The lead times shown on the Pricing page run from that receipt; they are indicative.',
+          fr: 'Le travail commence à réception de ce qu’il demande : accès au site pour un audit, télécommande ou appareil pour une étude, contenus pour un site. Les délais annoncés sur la page Tarifs courent à partir de cette réception ; ils sont indicatifs.',
+        },
+        {
+          en: 'A feasibility study delivers a reasoned technical opinion. It may conclude that the project is not feasible, or not at a reasonable cost: the study is still due, since that answer is what it provides. Its price is deducted from the build if the client orders it afterwards.',
+          fr: 'Une étude de faisabilité rend un avis technique argumenté. Sa conclusion peut être que le projet n’est pas faisable, ou pas à un coût raisonnable : l’étude reste due, puisque c’est cette réponse qu’elle apporte. Son prix est déduit de la réalisation si le client la commande ensuite.',
+        },
+        {
+          en: 'Equipment lent for a study (remote, device) is returned at the end of the study, return shipping included within mainland France.',
+          fr: 'Le matériel confié pour une étude (télécommande, appareil) est rendu à la fin de l’étude, retour compris en France métropolitaine.',
+        },
+      ],
+    },
+    {
+      title: { en: 'Right of withdrawal (consumers)', fr: 'Droit de rétractation (clients particuliers)' },
+      body: [
+        {
+          en: 'A consumer client has 14 days from the order to withdraw, without giving a reason (articles L221-18 and following of the French consumer code), by writing to olivier@isno.fr.',
+          fr: 'Un client particulier dispose de 14 jours à compter de la commande pour se rétracter, sans motif (articles L221-18 et suivants du Code de la consommation), en écrivant à olivier@isno.fr.',
+        },
+        {
+          en: 'If they ask for the work to start before the end of that period, which they do by ticking the box provided at payment: if they withdraw while the work is under way, they pay for the part already done (article L221-25); once the work is fully done, they can no longer withdraw (article L221-28, 1°).',
+          fr: 'S’il demande que la prestation commence avant la fin de ce délai, ce qu’il fait en cochant la case prévue au paiement : s’il se rétracte en cours de prestation, il paie la part déjà réalisée (article L221-25) ; une fois la prestation entièrement réalisée, il ne peut plus se rétracter (article L221-28, 1°).',
+        },
+        { en: 'Refunds are made within 14 days, by the same means of payment.', fr: 'Le remboursement intervient sous 14 jours, par le même moyen de paiement.' },
+      ],
+    },
+    {
+      title: { en: 'Ownership', fr: 'Propriété' },
+      body: [{
+        en: 'Once the work is paid in full, the deliverables (reports, sources, manufacturing files) belong to the client. Open source software used remains under its own licence.',
+        fr: 'Une fois la prestation payée en totalité, les livrables (rapports, sources, fichiers de fabrication) appartiennent au client. Les logiciels libres utilisés restent sous leur propre licence.',
+      }],
+    },
+    {
+      title: { en: 'Liability', fr: 'Responsabilité' },
+      body: [{
+        en: 'The provider is bound by an obligation of means. Their liability is limited to the amount paid for the work concerned, except in case of gross negligence or wilful misconduct.',
+        fr: 'Le prestataire est tenu d’une obligation de moyens. Sa responsabilité est limitée au montant payé pour la prestation en cause, sauf faute lourde ou dolosive.',
+      }],
+    },
+    {
+      title: { en: 'Personal data', fr: 'Données personnelles' },
+      body: [{
+        en: 'The data provided is used to carry out and invoice the work. Payment is handled by Stripe. The client may access, correct or delete their data by writing to olivier@isno.fr.',
+        fr: 'Les données transmises servent à exécuter la prestation et à la facturer. Le paiement est traité par Stripe. Le client peut accéder à ses données, les rectifier ou les faire supprimer en écrivant à olivier@isno.fr.',
+      }],
+    },
+    {
+      title: { en: 'Governing law', fr: 'Droit applicable' },
+      body: [{
+        en: 'These terms are governed by French law. In case of dispute, and after an attempt at an amicable solution, the French courts have jurisdiction.',
+        fr: 'Les présentes conditions sont soumises au droit français. En cas de litige, et après tentative de résolution amiable, les tribunaux français sont compétents.',
+      }],
+    },
+  ],
+};
 
 /** Les services d'une famille, dans l'ordre déclaré. */
 export const servicesOf = (domain: Domain) => SERVICES.filter((s) => s.domain === domain);

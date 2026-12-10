@@ -30,7 +30,14 @@
           <ul>{#each o.includes as i (i.en)}<li><Icon name="check" size={18} />{i[lang]}</li>{/each}</ul>
           <p class="delay">{o.delay[lang]}</p>
           {#if 'note' in o}<p class="note">{o.note[lang]}</p>{/if}
-          <a class="btn btn-primary" href="{href(lang, PATH.contact)}?offer={o.id}">{PRICING.order[lang]} <Icon name="arrow" size={18} /></a>
+          {#if 'checkout' in o}
+            <div class="actions">
+              <a class="btn btn-primary" href={o.checkout[lang]} rel="noopener">{PRICING.order[lang]} <Icon name="arrow" size={18} /></a>
+              <a class="ask" href="{href(lang, PATH.contact)}?offer={o.id}">{PRICING.ask[lang]}</a>
+            </div>
+          {:else}
+            <a class="btn btn-primary" href="{href(lang, PATH.contact)}?offer={o.id}">{PRICING.request[lang]} <Icon name="arrow" size={18} /></a>
+          {/if}
         </article>
       {/each}
     </div>
@@ -48,7 +55,7 @@
     <a class="btn btn-ghost" href={href(lang, PATH.contact)}>{UI.cta[lang]}</a>
   </div>
 </section>
-<p class="wrap vat">{PRICING.vat[lang]}</p>
+<p class="wrap vat">{PRICING.vat[lang]} {PRICING.secure[lang]} <a href={href(lang, PATH.terms)}>{PRICING.terms[lang]}</a></p>
 
 <style>
   .family { scroll-margin-top: 5rem; padding-bottom: 0; }
@@ -68,7 +75,10 @@
   li :global(svg) { color: var(--brand); margin-top: 0.2rem; }
   .delay { font-size: 0.92rem; font-weight: 600; }
   .note { font-size: 0.9rem; color: var(--muted); }
-  .offer .btn { margin-top: auto; align-self: flex-start; }
+  .offer > .btn, .actions { margin-top: auto; align-self: flex-start; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; }
+  .ask { font-size: 0.92rem; font-weight: 600; color: var(--muted); }
+  .ask:hover { color: var(--accent); }
   .custom { display: grid; grid-template-columns: 1.6fr 1fr; gap: 2.5rem; align-items: center; margin-top: clamp(3rem, 6vw, 4.5rem); padding: 2.5rem; border-radius: calc(var(--radius) + 6px); background: var(--ink); color: var(--on-ink); }
   .custom h2 { font-size: 1.7rem; margin-bottom: 0.75rem; }
   .custom p { color: var(--on-ink-muted); }

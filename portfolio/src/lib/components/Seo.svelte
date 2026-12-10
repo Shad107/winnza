@@ -6,8 +6,9 @@
   import { page } from '$app/state';
   import { DEFAULT_LANG, href, type Lang, LANGS, LOCALE, otherLang, stripLang } from '../i18n.ts';
   import { OG_IMAGE, SITE } from '../content.ts';
-  let { lang, title, description, image, jsonld = [] }: {
-    lang: Lang; title: string; description: string; image?: string; jsonld?: readonly object[];
+  // noindex : une page de service (retour de paiement) qui n'a rien à faire dans les résultats
+  let { lang, title, description, image, jsonld = [], noindex = false }: {
+    lang: Lang; title: string; description: string; image?: string; jsonld?: readonly object[]; noindex?: boolean;
   } = $props();
   const path = $derived(stripLang(page.url.pathname));
   // image de partage par défaut dans la langue de la page
@@ -21,6 +22,7 @@
 <svelte:head>
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
+  {#if noindex}<meta name="robots" content="noindex" />{/if}
   <link rel="canonical" href={canonical} />
   {#each LANGS as l (l)}<link rel="alternate" hreflang={l} href="{SITE.url}{href(l, path)}" />{/each}
   <link rel="alternate" hreflang="x-default" href="{SITE.url}{href(DEFAULT_LANG, path)}" />
