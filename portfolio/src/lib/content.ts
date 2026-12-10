@@ -53,7 +53,7 @@ export const PATH = {
 
 /** Pages hors plan du site et hors index : la page de retour après paiement n'a rien à faire dans
  *  les résultats de recherche. */
-export const PRIVATE_PATH = { thanks: '/thanks' } as const;
+export const PRIVATE_PATH = { thanks: '/thanks', order: '/order' } as const;
 
 /* ------------------------------------------------------------------ services */
 
@@ -540,6 +540,21 @@ export const OFFER = {
 } as const;
 export type OfferId = (typeof OFFER)[keyof typeof OFFER];
 
+/** La forme d'une question posée avant le paiement : ligne courte, texte libre, ou choix dans une liste. */
+export const QUESTION_KIND = { line: 'line', text: 'text', choice: 'choice' } as const;
+export type QuestionKind = (typeof QUESTION_KIND)[keyof typeof QUESTION_KIND];
+
+/** Une question posée sur winnza.eu avant le paiement Stripe. `id` est le nom du champ du formulaire. */
+export interface Question {
+  id: string;
+  label: Text;
+  kind: QuestionKind;
+  optional?: boolean;
+  hint?: Text;
+  /** Pour un choix : les réponses possibles (`value` part dans le courriel, `label` s'affiche). */
+  options?: readonly { value: string; label: Text }[];
+}
+
 /** Comment se règle un forfait. */
 export const BILLING = { once: 'once', monthly: 'monthly', deposit: 'deposit' } as const;
 export type Billing = (typeof BILLING)[keyof typeof BILLING];
@@ -560,6 +575,8 @@ export interface Offer {
   checkout?: Text;
   /** Ce qui suit le paiement, dit sur la page merci. */
   next?: Text;
+  /** Les questions posées avant le paiement (en plus de CLIENT_QUESTIONS). */
+  questions?: readonly Question[];
 }
 
 export const OFFERS = [
@@ -586,6 +603,19 @@ export const OFFERS = [
       en: 'I will write within two working days to ask for the site address and, if you have one, Search Console access.',
       fr: 'Je vous écris sous deux jours ouvrés pour l’adresse du site et, si vous l’avez, un accès à la Search Console.',
     },
+    questions: [
+      { id: 'site', label: { en: 'Website address', fr: 'Adresse du site' }, kind: QUESTION_KIND.line },
+      {
+        id: 'goal', label: { en: 'Main goal', fr: 'Objectif principal' }, kind: QUESTION_KIND.choice,
+        options: [
+          { value: 'found', label: { en: 'Be found more easily', fr: 'Être mieux trouvé' } },
+          { value: 'leads', label: { en: 'More enquiries or sales', fr: 'Plus de demandes ou de ventes' } },
+          { value: 'broken', label: { en: 'Slow site or errors', fr: 'Site lent ou en erreur' } },
+          { value: 'other', label: { en: 'Something else', fr: 'Autre chose' } },
+        ],
+      },
+      { id: 'concern', label: { en: 'What worries you most', fr: 'Ce qui vous inquiète le plus' }, kind: QUESTION_KIND.text, optional: true },
+    ],
   },
   {
     id: OFFER.care,
@@ -609,6 +639,18 @@ export const OFFERS = [
       en: 'I will write within two working days to arrange putting your site online or moving it over.',
       fr: 'Je vous écris sous deux jours ouvrés pour organiser la mise en ligne ou le transfert de votre site.',
     },
+    questions: [
+      {
+        id: 'platform', label: { en: 'Your site today', fr: 'Votre site aujourd’hui' }, kind: QUESTION_KIND.choice,
+        options: [
+          { value: 'wordpress', label: { en: 'WordPress', fr: 'WordPress' } },
+          { value: 'cms', label: { en: 'Another CMS', fr: 'Un autre CMS' } },
+          { value: 'static', label: { en: 'A site without a CMS', fr: 'Un site sans CMS' } },
+          { value: 'none', label: { en: 'No site yet', fr: 'Pas encore de site' } },
+        ],
+      },
+      { id: 'site', label: { en: 'Current website address', fr: 'Adresse du site actuel' }, kind: QUESTION_KIND.line, optional: true },
+    ],
   },
   {
     id: OFFER.site,
@@ -653,6 +695,17 @@ export const OFFERS = [
       en: 'I will write within two working days with the address to send the remote or the device to.',
       fr: 'Je vous écris sous deux jours ouvrés avec l’adresse où envoyer la télécommande ou l’appareil.',
     },
+    questions: [
+      { id: 'device', label: { en: 'Device make and model', fr: 'Marque et modèle de l’appareil' }, kind: QUESTION_KIND.line },
+      {
+        id: 'frequency', label: { en: 'Frequency written on the label', fr: 'Fréquence écrite sur l’étiquette' }, kind: QUESTION_KIND.line, optional: true,
+        hint: { en: 'For example 433 MHz or 868 MHz, if you can see it', fr: 'Par exemple 433 MHz ou 868 MHz, si vous la voyez' },
+      },
+      {
+        id: 'goal', label: { en: 'What to control, and from what?', fr: 'Que voulez-vous piloter, et depuis quoi ?' }, kind: QUESTION_KIND.text,
+        hint: { en: 'Home Assistant, a phone app, a schedule...', fr: 'Home Assistant, une application, une programmation...' },
+      },
+    ],
   },
   {
     id: OFFER.board,
@@ -677,6 +730,26 @@ export const OFFERS = [
       en: 'I will write within two working days to set up a first conversation about what you need.',
       fr: 'Je vous écris sous deux jours ouvrés pour un premier échange sur votre besoin.',
     },
+    questions: [
+      { id: 'need', label: { en: 'Your need', fr: 'Votre besoin' }, kind: QUESTION_KIND.text, hint: { en: 'A few sentences are enough', fr: 'Quelques phrases suffisent' } },
+      {
+        id: 'quantity', label: { en: 'Target quantity', fr: 'Quantité visée' }, kind: QUESTION_KIND.choice,
+        options: [
+          { value: '1-10', label: { en: '1 to 10', fr: '1 à 10' } },
+          { value: '10-100', label: { en: '10 to 100', fr: '10 à 100' } },
+          { value: '100+', label: { en: 'More than 100', fr: 'Plus de 100' } },
+        ],
+      },
+      {
+        id: 'deadline', label: { en: 'Deadline', fr: 'Échéance' }, kind: QUESTION_KIND.choice,
+        options: [
+          { value: '<3m', label: { en: 'Less than 3 months', fr: 'Moins de 3 mois' } },
+          { value: '3-6m', label: { en: '3 to 6 months', fr: '3 à 6 mois' } },
+          { value: 'later', label: { en: 'Later', fr: 'Plus tard' } },
+          { value: 'none', label: { en: 'No fixed date', fr: 'Pas de date' } },
+        ],
+      },
+    ],
   },
 ] as const satisfies readonly Offer[];
 
@@ -844,6 +917,45 @@ export const THANKS = {
     fr: 'Je vous écris sous deux jours ouvrés pour démarrer.',
   },
   back: { en: 'Back to home', fr: 'Retour à l’accueil' },
+} as const;
+
+/* ------------------------------------------------------------------ commande */
+
+/** Particulier ou professionnel : décide du droit de rétractation (CGV, article 5). */
+export const CLIENT_KIND = { consumer: 'consumer', business: 'business' } as const;
+export type ClientKind = (typeof CLIENT_KIND)[keyof typeof CLIENT_KIND];
+
+/** Les questions posées pour TOUS les forfaits, avant celles du forfait. */
+export const CLIENT_QUESTIONS: readonly Question[] = [
+  { id: 'name', label: { en: 'Your name', fr: 'Votre nom' }, kind: QUESTION_KIND.line },
+  { id: 'email', label: { en: 'Email', fr: 'E-mail' }, kind: QUESTION_KIND.line, hint: { en: 'The invoice and my reply go there', fr: 'La facture et ma réponse y arrivent' } },
+  {
+    id: 'client', label: { en: 'You are', fr: 'Vous êtes' }, kind: QUESTION_KIND.choice,
+    options: [
+      { value: CLIENT_KIND.consumer, label: { en: 'An individual', fr: 'Un particulier' } },
+      { value: CLIENT_KIND.business, label: { en: 'A business', fr: 'Un professionnel' } },
+    ],
+  },
+  { id: 'company', label: { en: 'Company', fr: 'Entreprise' }, kind: QUESTION_KIND.line, optional: true },
+];
+
+/** Toutes les questions d'un forfait, communes d'abord. */
+export const questionsOf = (offer: Offer): readonly Question[] => [...CLIENT_QUESTIONS, ...(offer.questions ?? [])];
+
+export const ORDER = {
+  title: { en: 'Order', fr: 'Commander' },
+  lead: {
+    en: 'A few questions so I can start straight away. Payment comes next, on a secure Stripe page.',
+    fr: 'Quelques questions pour démarrer tout de suite. Le paiement vient ensuite, sur une page Stripe sécurisée.',
+  },
+  submit: { en: 'Continue to payment', fr: 'Continuer vers le paiement' },
+  optional: { en: '(optional)', fr: '(facultatif)' },
+  choose: { en: 'Choose', fr: 'Choisir' },
+  invalid: { en: 'Please answer the required questions, with a valid email.', fr: 'Répondez aux questions obligatoires, avec une adresse e-mail valide.' },
+  failed: {
+    en: 'Your answers could not be sent. Please try again in a moment, or email me.',
+    fr: 'Vos réponses n’ont pas pu partir. Réessayez dans un instant, ou écrivez-moi.',
+  },
 } as const;
 
 /* ------------------------------------------------------------------ conditions de prestations */

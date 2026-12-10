@@ -1,6 +1,6 @@
 <script lang="ts">
   import { href } from '#lib/i18n.ts';
-  import { DAY_RATE, DOMAIN_LABEL, DOMAIN_LEAD, DOMAINS, euros, OFFERS, PATH, PRICING, UI } from '#lib/content.ts';
+  import { DAY_RATE, DOMAIN_LABEL, DOMAIN_LEAD, DOMAINS, euros, OFFERS, PATH, PRICING, PRIVATE_PATH, UI } from '#lib/content.ts';
   import { breadcrumbs, offerLd } from '#lib/seo.ts';
   import Seo from '#lib/components/Seo.svelte';
   import PageHead from '#lib/components/PageHead.svelte';
@@ -32,7 +32,7 @@
           {#if 'note' in o}<p class="note">{o.note[lang]}</p>{/if}
           {#if 'checkout' in o}
             <div class="actions">
-              <a class="btn btn-primary" href={o.checkout[lang]} rel="noopener">{PRICING.order[lang]} <Icon name="arrow" size={18} /></a>
+              <a class="btn btn-primary" href="{href(lang, PRIVATE_PATH.order)}?offer={o.id}" rel="nofollow">{PRICING.order[lang]} <Icon name="arrow" size={18} /></a>
               <a class="ask" href="{href(lang, PATH.contact)}?offer={o.id}">{PRICING.ask[lang]}</a>
             </div>
           {:else}

@@ -1,16 +1,14 @@
 /**
- * Le formulaire de contact : validation, piège à robots, limite par adresse IP, envoi par SMTP.
- * Les identifiants SMTP vivent dans l'environnement du serveur (SMTP_HOST, SMTP_PORT, SMTP_USER,
- * SMTP_PASS, CONTACT_TO) ; le code ne connaît que leurs noms.
+ * Le formulaire de contact : validation, piège à robots, limite par adresse IP, envoi (mail.ts).
  */
-import nodemailer from 'nodemailer';
+import { sendToOwner } from './mail.ts';
 import { PROJECT_TYPE, PROJECT_TYPE_LABEL, type ProjectType } from '../content.ts';
 
 export { CONTACT_RESULT } from '../contact-result.ts';
 
 export interface ContactInput { name: string; email: string; company: string; type: ProjectType; message: string; trap: string }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const isType = (v: string): v is ProjectType => (Object.values(PROJECT_TYPE) as string[]).includes(v);
 
 export const readContact = (form: FormData): ContactInput => {
@@ -33,16 +31,9 @@ export const allowed = (ip: string, now = Date.now()): boolean => {
   return true;
 };
 
-export const sendContact = async (c: ContactInput): Promise<boolean> => {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, CONTACT_TO } = process.env;
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !CONTACT_TO) return false;
-  const transport = nodemailer.createTransport({ host: SMTP_HOST, port: Number(SMTP_PORT ?? 587), secure: false, requireTLS: true, auth: { user: SMTP_USER, pass: SMTP_PASS } });
-  await transport.sendMail({
-    from: `Winnza <${SMTP_USER}>`,
-    to: CONTACT_TO,
+export const sendContact = (c: ContactInput): Promise<boolean> =>
+  sendToOwner({
     replyTo: `${c.name} <${c.email}>`,
     subject: `Winnza : ${PROJECT_TYPE_LABEL[c.type].fr}, ${c.name}${c.company ? ` (${c.company})` : ''}`,
     text: `${c.name} <${c.email}>\n${c.company ? `Entreprise : ${c.company}\n` : ''}Type : ${PROJECT_TYPE_LABEL[c.type].fr}\n\n${c.message}\n`,
   });
-  return true;
-};
