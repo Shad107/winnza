@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CLIENT_KIND, CLIENT_QUESTIONS, OFFER, OFFERS, QUESTION_KIND, questionsOf } from '../src/lib/content.ts';
-import { checkoutUrl, isOrderValid, orderMail, orderRef, readOrder } from '../src/lib/server/order.ts';
+import { checkoutUrl, isOrderValid, orderRef, readOrder, serviceRequest } from '../src/lib/server/order.ts';
 
 const audit = OFFERS.find((o) => o.id === OFFER.audit)!;
 const form = (values: Record<string, string>): FormData => {
@@ -49,13 +49,17 @@ test('paiement : le lien Stripe du forfait, avec la référence, l’e-mail et l
   assert.equal(url.searchParams.get('locale'), 'en');
 });
 
-test('courriel à Olivier : la référence, le forfait, et les réponses en clair (libellé du choix, pas sa valeur)', () => {
-  const m = orderMail(audit, 'fr', 'W261210-K7Q2', readOrder(form(good), audit));
-  assert.match(m.subject, /W261210-K7Q2/);
-  assert.match(m.text, /Objectif principal : Plus de demandes ou de ventes/);
-  assert.match(m.text, /Vous êtes : Un professionnel/);
-  assert.doesNotMatch(m.text, /Ce qui vous inquiète/, 'une question facultative vide est montrée');
-  assert.equal(m.replyTo, 'Claire Client <claire@example.test>');
+test('demande transmise à isno.fr : réponses en clair (libellé du choix), sans nom ni e-mail en double', () => {
+  const r = serviceRequest(audit, 'fr', 'W261210-K7Q2', readOrder(form(good), audit));
+  assert.equal(r.ref, 'W261210-K7Q2');
+  assert.equal(r.offer, OFFER.audit);
+  assert.equal(r.email, 'claire@example.test');
+  assert.deepEqual(r.answers.find((a) => a.label === 'Objectif principal'), { label: 'Objectif principal', value: 'Plus de demandes ou de ventes' });
+  assert.ok(r.answers.some((a) => a.value === 'Un professionnel'));
+  assert.ok(!r.answers.some((a) => a.label === 'Votre nom' || a.label === 'E-mail'), 'nom ou e-mail répétés dans les réponses');
+  assert.ok(!r.answers.some((a) => a.label === 'Ce qui vous inquiète le plus'), 'question facultative vide transmise');
+  // la forme que le connecteur accepte : référence W + date + 4 caractères
+  assert.match(r.ref, /^W\d{6}-[A-Z0-9]{4}$/);
 });
 
 test('l’action envoie les réponses AVANT de rediriger vers le paiement, et refuse sans elles', () => {

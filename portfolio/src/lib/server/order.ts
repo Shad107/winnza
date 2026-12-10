@@ -1,13 +1,14 @@
 /**
  * La commande d'un forfait : les questions se posent ICI, sur winnza.eu (décision d'Olivier du
- * 2026-12-10), puis le client part payer sur le lien Stripe du forfait. Les réponses partent à Olivier
- * par courriel, avec une RÉFÉRENCE que le lien Stripe porte aussi (`client_reference_id`) : la
- * facture du paiement et les réponses se retrouvent par elle. Le serveur n'a aucune clé Stripe.
+ * 2026-12-10), puis le client part payer sur le lien Stripe du forfait. Les réponses partent au
+ * connecteur d'isno.fr, qui les enregistre (admin d'isno.fr, page Prestations) et notifie Olivier dans
+ * la charte des autres courriels. Une RÉFÉRENCE les relie au paiement : le lien Stripe la porte
+ * (`client_reference_id`). Ce serveur n'a aucune clé Stripe, seulement le secret de cet envoi
+ * (SERVICE_REQUEST_URL et SERVICE_REQUEST_SECRET dans son environnement).
  */
 import type { Lang } from '../i18n.ts';
 import { QUESTION_KIND, questionsOf, type Offer, type Question } from '../content.ts';
 import { EMAIL } from './contact.ts';
-import { sendToOwner } from './mail.ts';
 
 /** Longueur maximale d'une réponse, selon la forme de la question. */
 const MAX_LENGTH = { [QUESTION_KIND.line]: 200, [QUESTION_KIND.text]: 2000, [QUESTION_KIND.choice]: 40 } as const;
@@ -54,20 +55,30 @@ export const checkoutUrl = (offer: Offer, lang: Lang, ref: string, email: string
 const shown = (q: Question, v: string): string =>
   q.kind === QUESTION_KIND.choice ? q.options?.find((o) => o.value === v)?.label.fr ?? v : v;
 
-/** Le courriel à Olivier : toutes les réponses, en français, et la référence à retrouver sur la facture. */
-export const orderMail = (offer: Offer, lang: Lang, ref: string, o: OrderInput) => {
-  const lines = questionsOf(offer)
-    .filter((q) => (o.values[q.id] ?? '') !== '')
-    .map((q) => `${q.label.fr} : ${shown(q, o.values[q.id] ?? '')}`);
-  return {
-    replyTo: `${o.values.name} <${o.values.email}>`,
-    subject: `Winnza : commande ${ref}, ${offer.title.fr}, ${o.values.name}`,
-    text:
-      `Réponses avant paiement, référence ${ref} (site en ${lang}).\n` +
-      `Le client part maintenant payer sur Stripe ; le paiement confirmé arrive par la facture ISNO, qui porte la même référence.\n\n` +
-      `${lines.join('\n')}\n`,
-  };
-};
+/** Ce qui part au connecteur d'isno.fr : chaque réponse avec son libellé et sa valeur lisibles, en
+ *  français (c'est Olivier qui les lit), et la langue du client. */
+export const serviceRequest = (offer: Offer, lang: Lang, ref: string, o: OrderInput) => ({
+  ref,
+  offer: offer.id,
+  offerTitle: offer.title.fr,
+  lang,
+  name: o.values.name ?? '',
+  email: o.values.email ?? '',
+  answers: questionsOf(offer)
+    .filter((q) => q.id !== 'name' && q.id !== 'email' && (o.values[q.id] ?? '') !== '')
+    .map((q) => ({ label: q.label.fr, value: shown(q, o.values[q.id] ?? '') })),
+});
 
-export const sendOrder = (offer: Offer, lang: Lang, ref: string, o: OrderInput): Promise<boolean> =>
-  sendToOwner(orderMail(offer, lang, ref, o));
+/** Transmet la demande. Rend false si le serveur n'est pas configuré ou si le connecteur refuse. */
+export const sendOrder = async (offer: Offer, lang: Lang, ref: string, o: OrderInput): Promise<boolean> => {
+  const { SERVICE_REQUEST_URL, SERVICE_REQUEST_SECRET } = process.env;
+  if (!SERVICE_REQUEST_URL || !SERVICE_REQUEST_SECRET) return false;
+  const r = await fetch(SERVICE_REQUEST_URL, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${SERVICE_REQUEST_SECRET}`, 'content-type': 'application/json' },
+    body: JSON.stringify(serviceRequest(offer, lang, ref, o)),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!r.ok) console.error(`commande ${ref} : le connecteur répond ${r.status}`);
+  return r.ok;
+};
