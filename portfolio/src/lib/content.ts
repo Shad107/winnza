@@ -588,7 +588,7 @@ export const OFFERS = [
       { en: 'Updates and uptime monitoring', fr: 'Mises à jour et surveillance de disponibilité' },
       { en: '30 minutes of changes each month', fr: '30 minutes de modifications chaque mois' },
     ],
-    delay: { en: 'No commitment, cancel any month', fr: 'Sans engagement, résiliable chaque mois' },
+    delay: { en: '12-month minimum, then cancel any month', fr: 'Engagement 12 mois, puis résiliable chaque mois' },
   },
   {
     id: OFFER.site,
